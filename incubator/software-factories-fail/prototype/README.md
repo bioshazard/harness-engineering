@@ -99,3 +99,15 @@ The command also constructs a corrected in-memory control that uses
 `deletedAt !== undefined`. The same intent reports a disagreement for the
 candidate and no disagreement for the corrected control. Both variants replay
 through the real reducer module.
+
+## Implementation-native property witness
+
+Run the same human property through fast-check:
+
+```bash
+bun incubator/software-factories-fail/prototype/coffee-fast-check-witness.ts
+```
+
+This probe does not translate the reducer to Alloy. It generates valid event
+traces and executes Coffee's real materializer. It reports the same
+`deletedAt=0` witness and passes against the corrected in-memory control.

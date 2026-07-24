@@ -254,3 +254,34 @@ Coffee checkout is not changed.
 This result is stronger than recognizing one failing line. The next limit is
 composition: can the adapter account for every merge precondition and expose
 conditions that it cannot translate?
+
+## Implementation-native property result
+
+fast-check finds the same witness without translating TypeScript semantics to
+Alloy:
+
+```text
+property        Deleted cards cannot participate in merge.
+counterexample  deletedAt=0
+candidate       fails
+corrected       passes 100 generated cases
+```
+
+The first generator was wrong. It used a fixed merge timestamp. For deletion
+timestamps later than that value, Coffee correctly sorted merge before delete.
+The corrected implementation then failed the malformed property.
+
+The generator now makes the temporal precondition explicit:
+
+```text
+mergedAt = deletedAt + 1
+```
+
+This is evidence for two conclusions:
+
+1. property testing is a lower-cost implementation checker for this reducer;
+2. generated evidence must report its reachability and ordering assumptions.
+
+Alloy still adds an explanation of why the source predicate differs from the
+intent. fast-check provides stronger direct evidence about the TypeScript
+implementation.
