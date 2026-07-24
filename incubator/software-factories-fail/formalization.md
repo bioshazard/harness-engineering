@@ -258,3 +258,16 @@ statement, scope, status, witness, evidence, assumptions, unmodeled
 The human projection joins these claims to transition ownership and source
 provenance. It must preserve `violated`, `supported`, and `unknown` as distinct
 states.
+
+No adapter result implies general implementation correctness:
+
+```text
+property test  sampled executions
+Alloy          finite relational scope
+TLA+           abstract temporal model
+mutation       adequacy against selected faults
+replay         one concrete correspondence witness
+```
+
+The formal review artifact is useful only when these limits remain inspectable.
+Its final value must be tested with human reviewers.

@@ -454,3 +454,42 @@ unknown surface
 → executable check
 → calibrated evidence
 ```
+
+## Current boundary
+
+The probes do not establish general refinement between Coffee and the formal
+models.
+
+- fast-check samples one generated input domain;
+- Alloy checks finite card scopes;
+- TLA+ abstracts merge and update outcomes;
+- mutation calibration uses a curated mutation set; and
+- concrete replay confirms exhibited witnesses, not every modeled behavior.
+
+The shared review must keep these assumptions visible. It must not collapse
+them into a confidence score.
+
+## Next experiment requires humans
+
+The remaining question is the original one:
+
+> Does the semantic projection improve human PR judgment?
+
+Prepare two review packets for the same change:
+
+```text
+A  ordinary file and line diff
+B  ordinary diff plus semantic review projection
+```
+
+Ask reviewers to identify:
+
+1. the changed operation and owner;
+2. its enablement conditions;
+3. intended and forbidden state changes;
+4. the concrete defect;
+5. unmodeled risk; and
+6. a merge decision.
+
+Measure correctness, time, confidence calibration, and questions asked. Tool
+success alone cannot answer this question.
