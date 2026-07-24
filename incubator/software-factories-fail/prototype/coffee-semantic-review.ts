@@ -43,7 +43,7 @@ const verdict = claims.some((claim) => claim.status === 'violated')
 
 function witness(claim: ReviewClaim) {
   if (claim.id === 'cards-live') return 'deletedAt=0; create → delete → merge'
-  if (claim.id === 'merge-frame-condition') return 'timerEndAt write survives mutation'
+  if (claim.id === 'merge-frame-condition') return 'timerEndAt mutant detected'
   if (claim.id === 'merge-lineage-acyclic') return 'target→source then source→target rejected'
   if (claim.id === 'peer-convergence') return 'merge→update vs update→merge'
   return JSON.stringify(claim.witness)
@@ -70,4 +70,4 @@ ${unmodeled.map((item) => `  - ${item}`).join('\n')}
 
 VERDICT
   ${verdict}
-  Reason: one concrete invariant violation and one missing frame obligation.`)
+  Reason: one concrete invariant violation remains.`)

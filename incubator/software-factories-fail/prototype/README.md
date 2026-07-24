@@ -120,9 +120,10 @@ Run the fixed contract against corrected in-memory reducer mutants:
 bun incubator/software-factories-fail/prototype/coffee-mutation-calibration.ts
 ```
 
-The calibration detects seven enablement and intended-write mutations. An
-unrelated timer mutation survives because the current contract has no frame
-condition for unrelated board state.
+The first calibration detected seven enablement and intended-write mutations.
+An unrelated timer mutation exposed a missing frame condition. After that
+condition became explicit, the unchanged calibration detects all eight
+mutants.
 
 ## Relational lineage probe
 

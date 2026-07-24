@@ -43,6 +43,7 @@ export const coffeeMergeIntent: ChangeIntent = {
     { id: 'sources-tombstoned', statement: 'Each source card becomes a tombstone.' },
     { id: 'merge-lineage', statement: 'Each source card identifies the target card.' },
     { id: 'votes-preserved', statement: 'Votes move to the target without changing each voter total.' },
+    { id: 'unrelated-state-preserved', statement: 'Merge does not change unrelated board control state.' },
     { id: 'no-stale-resurrection', statement: 'A stale event cannot restore a merged source card.' },
     { id: 'peer-convergence', statement: 'All peers compute the same board state.' },
   ],

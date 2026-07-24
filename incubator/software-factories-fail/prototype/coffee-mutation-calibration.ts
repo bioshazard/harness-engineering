@@ -141,7 +141,7 @@ function mutations(source: string): Mutation[] {
         '    votes,\n  }\n}\n\nfunction applyVoteCast',
         '    votes,\n    timerEndAt: mergedAt,\n  }\n}\n\nfunction applyVoteCast',
       ),
-      expected: 'survives',
+      expected: 'detected',
     },
   ]
 }
@@ -193,17 +193,17 @@ const claim: ReviewClaim = {
   statement: 'Merge changes only its declared state.',
   operation: 'cards.merged',
   owner: 'board.reducer',
-  status: 'unknown',
-  witness: { survivingMutation: 'timerEndAt = mergedAt' },
+  status: 'supported',
+  witness: { detectedMutation: 'timerEndAt = mergedAt' },
   evidence: [
     {
       kind: 'mutation',
       tool: 'in-memory reducer mutations',
-      summary: `${detected}/${results.length} mutants detected; unrelated timer write survives.`,
+      summary: `${detected}/${results.length} mutants detected after adding the frame condition.`,
     },
   ],
   assumptions: ['The mutation set represents material enablement and effect faults.'],
-  unmodeled: ['A complete frame condition for unrelated board state'],
+  unmodeled: ['Unrelated card records not present in the bounded generator'],
 }
 
 const report = `# Coffee merge mutation calibration
@@ -217,14 +217,13 @@ ${results.map((result) =>
 
 SCORE
   detected: ${detected}/${results.length}
-  survivor: change-unrelated-timer
+  survivors: ${results.length - detected}
 
 INTERPRETATION
-  Existing properties cover merge enablement and intended writes.
-  They do not state a frame condition for unrelated board state.
+  The explicit frame condition detects the unrelated timer write.
 
 VERDICT
-  ${baselinePasses && expectedMatches ? 'PASS' : 'FAIL'} mutation calibration exposes one stable missing obligation.`
+  ${baselinePasses && expectedMatches ? 'PASS' : 'FAIL'} the promoted frame obligation kills the prior survivor.`
 
 console.log(json ? JSON.stringify(claim) : report)
 

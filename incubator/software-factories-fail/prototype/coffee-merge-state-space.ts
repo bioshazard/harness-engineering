@@ -170,6 +170,16 @@ function totals(board: BoardState) {
   return result
 }
 
+function controlState(board: BoardState) {
+  return {
+    clearedVotesAt: board.clearedVotesAt,
+    currentCardChangedAt: board.currentCardChangedAt,
+    currentCardId: board.currentCardId,
+    timerChangedAt: board.timerChangedAt,
+    timerEndAt: board.timerEndAt,
+  }
+}
+
 function validPostconditionFailures(before: BoardState, event: DomainEvent, after: BoardState) {
   const sources = sourceIds(event)
   const target = targetId(event)
@@ -182,6 +192,7 @@ function validPostconditionFailures(before: BoardState, event: DomainEvent, afte
   const sourceSet = new Set(sources)
   const sourceVotesRemain = Object.values(after.votes).some((vote) => sourceSet.has(vote.cardId))
   if (sourceVotesRemain || canonical(totals(before)) !== canonical(totals(after))) failures.push('votes-preserved')
+  if (canonical(controlState(before)) !== canonical(controlState(after))) failures.push('unrelated-state-preserved')
   return failures
 }
 

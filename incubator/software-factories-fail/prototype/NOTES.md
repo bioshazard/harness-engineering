@@ -416,3 +416,41 @@ support.
 The shared seam was extracted only after fast-check, Alloy, TLA+, and mutation
 calibration produced different evidence. The tools share an output claim, not
 one semantic implementation.
+
+## Frame-condition promotion result
+
+The mutation survivor became an explicit postcondition:
+
+```text
+Merge does not change unrelated board control state.
+```
+
+The state-space checker compares:
+
+```text
+clearedVotesAt
+currentCardChangedAt
+currentCardId
+timerChangedAt
+timerEndAt
+```
+
+The unchanged timer mutant is now detected. Mutation calibration moves from
+seven of eight to eight of eight.
+
+The shared review claim therefore moves:
+
+```text
+UNKNOWN merge-frame-condition
+    to
+SUPPORTED merge-frame-condition
+```
+
+This demonstrates the intended review loop:
+
+```text
+unknown surface
+→ explicit human obligation
+→ executable check
+→ calibrated evidence
+```
