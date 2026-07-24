@@ -136,3 +136,15 @@ Alloy finds that a weak target precondition can close a two-card lineage cycle.
 It finds no counterexample for the strict precondition within four cards. The
 same two-merge trace is acyclic in Coffee's candidate reducer and cyclic in an
 in-memory weakened reducer.
+
+## Temporal convergence probe
+
+Run the TLA+/TLC model and concrete Coffee replay:
+
+```bash
+bun incubator/software-factories-fail/prototype/coffee-tla-convergence.ts
+```
+
+TLC finds peer arrival orders that diverge under direct reduction and finds no
+convergence counterexample for canonical ordering. The same orders diverge
+through Coffee's reducer and converge through its event materializer.

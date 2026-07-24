@@ -348,3 +348,38 @@ weakened target checks     source <-> target
 This is different from the first Alloy bridge. Alloy is not translating a
 JavaScript predicate. It searches arbitrary bounded lineage relations and
 produces a structural witness. The reducer replay remains necessary.
+
+## Temporal TLA+ result
+
+TLA+ earns the temporal-ordering role.
+
+The model lets two peers receive the same merge and update events in arbitrary
+orders. TLC finds:
+
+```text
+peer a  merge -> update
+peer b  update -> merge
+```
+
+Direct arrival-order reduction diverges:
+
+```text
+peer a target  Target + Original
+peer b target  Target + Stale
+```
+
+Canonical event-time replay converges on `Target + Original`. Coffee's real
+direct reducer and materializer reproduce both abstract results.
+
+The released TLC 1.7.4 CLI does not contain the `-dumpTrace` option documented
+on the current development branch. The adapter parses the small textual error
+trace. Concrete replay prevents that parser from being treated as correctness
+evidence by itself.
+
+The tool roles are now empirically different:
+
+```text
+fast-check  implementation-native input and trace generation
+Alloy       bounded relational structure
+TLA+        temporal ordering and convergence
+```
