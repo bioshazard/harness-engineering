@@ -17,10 +17,13 @@ import type {
   Materialize,
   SignedEvent,
 } from './coffee-behavior-model.ts'
+import type { ReviewClaim } from './review-claim.ts'
 
 const args = process.argv.slice(2)
-const repository = resolve(args[0] ?? 'tmp/coffee-instant')
-const candidateRef = args[1] ?? 'origin/codex/187-merge-existing-cards'
+const json = args.includes('--json')
+const positional = args.filter((arg) => arg !== '--json')
+const repository = resolve(positional[0] ?? 'tmp/coffee-instant')
+const candidateRef = positional[1] ?? 'origin/codex/187-merge-existing-cards'
 const reducerFile = 'src/features/p2p-board/lib/p2pProtocolReducers.ts'
 const candidateFiles = [
   'src/features/p2p-board/lib/p2pProtocol.ts',
@@ -132,7 +135,31 @@ const corrected = await checkRevision(correctedReducer(candidateReducer))
 const deletedAt = candidate.counterexample?.[0]
 if (typeof deletedAt !== 'number') throw new Error('fast-check did not find the expected witness')
 
-console.log(`# Coffee implementation-native semantic witness
+const claim: ReviewClaim = {
+  id: 'cards-live',
+  statement: 'Deleted cards cannot participate in merge.',
+  operation: 'cards.merged',
+  owner: 'board.reducer',
+  status: 'violated',
+  witness: {
+    deletedAt,
+    trace: trace(deletedAt).map(({ event: item }) => ({
+      type: item.type,
+      payload: item.payload,
+    })),
+  },
+  evidence: [
+    {
+      kind: 'execution',
+      tool: 'fast-check',
+      summary: `Real candidate materializer changes state for deletedAt=${deletedAt}; corrected control passes.`,
+    },
+  ],
+  assumptions: ['The merge event time follows the deletion event time.'],
+  unmodeled: ['Signature admission', 'Network delivery'],
+}
+
+const report = `# Coffee implementation-native semantic witness
 
 HUMAN PROPERTY
   Deleted cards cannot participate in merge.
@@ -161,6 +188,8 @@ COMPARISON
   fast-check: executes implementation directly and returns the same witness.
 
 VERDICT
-  ${candidate.failed && !corrected.failed && deletedAt === 0 ? 'PASS' : 'FAIL'} implementation-native checking reproduces the semantic witness.`)
+  ${candidate.failed && !corrected.failed && deletedAt === 0 ? 'PASS' : 'FAIL'} implementation-native checking reproduces the semantic witness.`
+
+console.log(json ? JSON.stringify(claim) : report)
 
 if (!candidate.failed || corrected.failed || deletedAt !== 0) process.exitCode = 1

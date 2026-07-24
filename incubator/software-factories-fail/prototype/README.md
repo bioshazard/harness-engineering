@@ -148,3 +148,15 @@ bun incubator/software-factories-fail/prototype/coffee-tla-convergence.ts
 TLC finds peer arrival orders that diverge under direct reduction and finds no
 convergence counterexample for canonical ordering. The same orders diverge
 through Coffee's reducer and converge through its event materializer.
+
+## Semantic review projection
+
+Run all evidence adapters and render one review:
+
+```bash
+bun incubator/software-factories-fail/prototype/coffee-semantic-review.ts
+```
+
+Each adapter emits the same `ReviewClaim` interface. The projection preserves
+the difference between violated, supported, and unknown claims. It also lists
+the assumptions and unmodeled surface behind the verdict.

@@ -13,10 +13,13 @@ import { pathToFileURL } from 'node:url'
 
 import type { Materialize, Reducer } from './coffee-behavior-model.ts'
 import { generatedMergeStateSpace } from './coffee-merge-state-space.ts'
+import type { ReviewClaim } from './review-claim.ts'
 
 const args = process.argv.slice(2)
-const repository = resolve(args[0] ?? 'tmp/coffee-instant')
-const candidateRef = args[1] ?? 'origin/codex/187-merge-existing-cards'
+const json = args.includes('--json')
+const positional = args.filter((arg) => arg !== '--json')
+const repository = resolve(positional[0] ?? 'tmp/coffee-instant')
+const candidateRef = positional[1] ?? 'origin/codex/187-merge-existing-cards'
 const reducerFile = 'src/features/p2p-board/lib/p2pProtocolReducers.ts'
 const candidateFiles = [
   'src/features/p2p-board/lib/p2pProtocol.ts',
@@ -185,7 +188,25 @@ for (const mutation of mutations(corrected)) {
 const detected = results.filter((result) => result.actual === 'detected').length
 const expectedMatches = results.every((result) => result.actual === result.expected)
 
-console.log(`# Coffee merge mutation calibration
+const claim: ReviewClaim = {
+  id: 'merge-frame-condition',
+  statement: 'Merge changes only its declared state.',
+  operation: 'cards.merged',
+  owner: 'board.reducer',
+  status: 'unknown',
+  witness: { survivingMutation: 'timerEndAt = mergedAt' },
+  evidence: [
+    {
+      kind: 'mutation',
+      tool: 'in-memory reducer mutations',
+      summary: `${detected}/${results.length} mutants detected; unrelated timer write survives.`,
+    },
+  ],
+  assumptions: ['The mutation set represents material enablement and effect faults.'],
+  unmodeled: ['A complete frame condition for unrelated board state'],
+}
+
+const report = `# Coffee merge mutation calibration
 
 BASELINE
   corrected reducer follows current contract: ${baselinePasses ? 'yes' : 'no'}
@@ -203,6 +224,8 @@ INTERPRETATION
   They do not state a frame condition for unrelated board state.
 
 VERDICT
-  ${baselinePasses && expectedMatches ? 'PASS' : 'FAIL'} mutation calibration exposes one stable missing obligation.`)
+  ${baselinePasses && expectedMatches ? 'PASS' : 'FAIL'} mutation calibration exposes one stable missing obligation.`
+
+console.log(json ? JSON.stringify(claim) : report)
 
 if (!baselinePasses || !expectedMatches) process.exitCode = 1

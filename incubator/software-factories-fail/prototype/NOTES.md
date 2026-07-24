@@ -383,3 +383,36 @@ fast-check  implementation-native input and trace generation
 Alloy       bounded relational structure
 TLA+        temporal ordering and convergence
 ```
+
+## Shared review projection result
+
+Three distinct evidence adapters and mutation calibration now emit one small
+`ReviewClaim` interface:
+
+```text
+statement
+operation
+owner
+status
+witness
+evidence
+assumptions
+unmodeled
+```
+
+The Coffee projection reports:
+
+```text
+VIOLATED  cards-live
+UNKNOWN   merge-frame-condition
+SUPPORTED merge-lineage-acyclic
+SUPPORTED peer-convergence
+```
+
+It concludes `DO NOT MERGE`. This is not an aggregate confidence score. One
+concrete violation remains a violation even when other bounded claims have
+support.
+
+The shared seam was extracted only after fast-check, Alloy, TLA+, and mutation
+calibration produced different evidence. The tools share an output claim, not
+one semantic implementation.

@@ -25,14 +25,17 @@ import type {
   Reducer,
   SignedEvent,
 } from './coffee-behavior-model.ts'
+import type { ReviewClaim } from './review-claim.ts'
 
 const TLA_VERSION = '1.7.4'
 const TLA_SHA256 = '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88'
 const TLA_URL = `https://github.com/tlaplus/tlaplus/releases/download/v${TLA_VERSION}/tla2tools.jar`
 
 const args = process.argv.slice(2)
-const repository = resolve(args[0] ?? 'tmp/coffee-instant')
-const candidateRef = args[1] ?? 'origin/codex/187-merge-existing-cards'
+const json = args.includes('--json')
+const positional = args.filter((arg) => arg !== '--json')
+const repository = resolve(positional[0] ?? 'tmp/coffee-instant')
+const candidateRef = positional[1] ?? 'origin/codex/187-merge-existing-cards'
 const prototypeDirectory = dirname(fileURLToPath(import.meta.url))
 const workshopRoot = resolve(prototypeDirectory, '../../..')
 const tlaJar = join(workshopRoot, 'tmp', 'tlaplus', `tla2tools-${TLA_VERSION}.jar`)
@@ -222,7 +225,35 @@ const pass = naive.status === 12
   && !concrete.naiveConverges
   && concrete.canonicalConverges
 
-console.log(`# Coffee temporal convergence witness
+const claim: ReviewClaim = {
+  id: 'peer-convergence',
+  statement: 'Peers with the same accepted events compute the same board.',
+  operation: 'materializeProtocolBoard',
+  owner: 'board.protocol',
+  status: pass ? 'supported' : 'violated',
+  witness: {
+    peerA: orders.a,
+    peerB: orders.b,
+    directReducerConverges: concrete.naiveConverges,
+    canonicalMaterializerConverges: concrete.canonicalConverges,
+  },
+  evidence: [
+    {
+      kind: 'model',
+      tool: `TLC ${TLA_VERSION}`,
+      summary: 'Canonical replay has no convergence counterexample in the two-event model.',
+    },
+    {
+      kind: 'execution',
+      tool: 'Coffee materializer',
+      summary: 'Concrete replay converges for the TLC counterexample orders.',
+    },
+  ],
+  assumptions: ['One merge and one stale update', 'Canonical event-time ordering'],
+  unmodeled: ['Message loss', 'Signature admission', 'Larger event histories'],
+}
+
+const report = `# Coffee temporal convergence witness
 
 HUMAN INVARIANT
   Peers with the same accepted events compute the same board.
@@ -248,6 +279,8 @@ ADAPTER LIMIT
   parses the released tool's textual trace and confirms it by concrete replay.
 
 VERDICT
-  ${pass ? 'PASS' : 'FAIL'} TLA+ earns the temporal-ordering role.`)
+  ${pass ? 'PASS' : 'FAIL'} TLA+ earns the temporal-ordering role.`
+
+console.log(json ? JSON.stringify(claim) : report)
 
 if (!pass) process.exitCode = 1

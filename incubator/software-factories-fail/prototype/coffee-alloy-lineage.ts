@@ -25,14 +25,17 @@ import type {
   Materialize,
   SignedEvent,
 } from './coffee-behavior-model.ts'
+import type { ReviewClaim } from './review-claim.ts'
 
 const ALLOY_VERSION = '6.2.0'
 const ALLOY_SHA256 = '6b8c1cb5bc93bedfc7c61435c4e1ab6e688a242dc702a394628d9a9801edb78d'
 const ALLOY_URL = `https://github.com/AlloyTools/org.alloytools.alloy/releases/download/v${ALLOY_VERSION}/org.alloytools.alloy.dist.jar`
 
 const args = process.argv.slice(2)
-const repository = resolve(args[0] ?? 'tmp/coffee-instant')
-const candidateRef = args[1] ?? 'origin/codex/187-merge-existing-cards'
+const json = args.includes('--json')
+const positional = args.filter((arg) => arg !== '--json')
+const repository = resolve(positional[0] ?? 'tmp/coffee-instant')
+const candidateRef = positional[1] ?? 'origin/codex/187-merge-existing-cards'
 const workshopRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const alloyJar = join(workshopRoot, 'tmp', 'alloy', `alloy-${ALLOY_VERSION}.jar`)
 const alloyModel = join(dirname(fileURLToPath(import.meta.url)), 'coffee_merge_lineage.als')
@@ -204,7 +207,34 @@ const pass = alloy.weakCycleFound
   && !strict.cycle
   && weak.cycle
 
-console.log(`# Coffee relational lineage witness
+const claim: ReviewClaim = {
+  id: 'merge-lineage-acyclic',
+  statement: 'Merge lineage remains acyclic.',
+  operation: 'cards.merged',
+  owner: 'board.reducer',
+  status: pass ? 'supported' : 'violated',
+  witness: {
+    weakPreconditionTrace: alloy.abstractTrace,
+    candidateCycle: strict.cycle,
+    weakenedCycle: weak.cycle,
+  },
+  evidence: [
+    {
+      kind: 'model',
+      tool: `Alloy ${ALLOY_VERSION}`,
+      summary: 'Strict target liveness preserves acyclicity within four cards.',
+    },
+    {
+      kind: 'execution',
+      tool: 'Coffee materializer',
+      summary: 'Candidate rejects the cycle trace; weakened target checks admit it.',
+    },
+  ],
+  assumptions: ['At most four cards', 'Lineage is represented by one optional target per card'],
+  unmodeled: ['Unbounded card populations', 'External data corruption'],
+}
+
+const report = `# Coffee relational lineage witness
 
 HUMAN INVARIANT
   Merge lineage is acyclic.
@@ -225,6 +255,8 @@ DISTINCT VALUE
   shape that closes a cycle. Concrete replay checks correspondence to Coffee.
 
 VERDICT
-  ${pass ? 'PASS' : 'FAIL'} relational modeling earns a separate role.`)
+  ${pass ? 'PASS' : 'FAIL'} relational modeling earns a separate role.`
+
+console.log(json ? JSON.stringify(claim) : report)
 
 if (!pass) process.exitCode = 1

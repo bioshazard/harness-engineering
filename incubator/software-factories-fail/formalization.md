@@ -237,3 +237,24 @@ The Coffee Alloy probe keeps the human input small. The human declares that a
 live card has no deletion timestamp. The TypeScript AST extracts an optional
 numeric field and a bare truthiness guard. Alloy then finds `deletedAt = 0`
 without a hand-written zero dimension.
+
+## Assurance adapters
+
+Do not require one engine to verify every artifact.
+
+```text
+fast-check  executes generated cases against TypeScript
+Alloy       searches bounded relational structures
+TLA+        searches temporal orderings
+mutation    measures omissions in declared constraints
+```
+
+Each adapter emits a review claim:
+
+```text
+statement, scope, status, witness, evidence, assumptions, unmodeled
+```
+
+The human projection joins these claims to transition ownership and source
+provenance. It must preserve `violated`, `supported`, and `unknown` as distinct
+states.
