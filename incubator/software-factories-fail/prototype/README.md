@@ -123,3 +123,16 @@ bun incubator/software-factories-fail/prototype/coffee-mutation-calibration.ts
 The calibration detects seven enablement and intended-write mutations. An
 unrelated timer mutation survives because the current contract has no frame
 condition for unrelated board state.
+
+## Relational lineage probe
+
+Run the Alloy lineage model and concrete replay:
+
+```bash
+bun incubator/software-factories-fail/prototype/coffee-alloy-lineage.ts
+```
+
+Alloy finds that a weak target precondition can close a two-card lineage cycle.
+It finds no counterexample for the strict precondition within four cards. The
+same two-merge trace is acyclic in Coffee's candidate reducer and cyclic in an
+in-memory weakened reducer.

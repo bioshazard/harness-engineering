@@ -314,3 +314,37 @@ frame condition fields that must remain equal
 
 Mutation testing is therefore not another correctness oracle. It measures the
 leverage and omissions of the declared oracle.
+
+## Relational Alloy result
+
+Alloy earns a distinct role for bounded relational structure.
+
+The lineage model asks whether adding one `source -> target` relation preserves
+acyclicity.
+
+```text
+weak precondition    source is live
+strict precondition  source and target are live
+```
+
+Alloy finds:
+
+```text
+pre   target -> source
+step  source -> target
+post  two-card cycle
+```
+
+The weak predicate is satisfiable. The strict predicate has no counterexample
+within four cards.
+
+Concrete replay confirms the correspondence:
+
+```text
+candidate reducer          no cycle
+weakened target checks     source <-> target
+```
+
+This is different from the first Alloy bridge. Alloy is not translating a
+JavaScript predicate. It searches arbitrary bounded lineage relations and
+produces a structural witness. The reducer replay remains necessary.
