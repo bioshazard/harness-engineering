@@ -235,3 +235,22 @@ explicit undefined comparison   UNSAT disagreement
 
 This would test whether the adapter represents predicate semantics instead of
 encoding this one failure.
+
+## Paired-control result
+
+Yes.
+
+The same intent model classifies two implementations:
+
+```text
+target.deletedAt                 SAT   real invalid transition changes state
+target.deletedAt !== undefined   UNSAT real invalid transition is unchanged
+```
+
+The adapter recognizes both guard forms. It translates their JavaScript
+semantics into Alloy predicates. The corrected control is made in memory. The
+Coffee checkout is not changed.
+
+This result is stronger than recognizing one failing line. The next limit is
+composition: can the adapter account for every merge precondition and expose
+conditions that it cannot translate?

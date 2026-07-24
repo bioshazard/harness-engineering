@@ -55,6 +55,7 @@ type GuardEvidence = {
   line: number
   property: string
   receiver: string
+  semantics: 'defined-reject' | 'truthy-reject'
 }
 
 type ExtractedPredicate = {
@@ -64,6 +65,7 @@ type ExtractedPredicate = {
   property: string
   guards: GuardEvidence[]
   abstractValues: ['absent', 'zero', 'nonzero']
+  semantics: GuardEvidence['semantics']
 }
 
 type AlloyWitness = {
@@ -132,6 +134,28 @@ function isBareBooleanOperand(node: ts.PropertyAccessExpression) {
     )
 }
 
+function definedComparison(node: ts.PropertyAccessExpression) {
+  const parent = node.parent
+  if (
+    !ts.isBinaryExpression(parent)
+    || parent.left !== node
+    || (
+      parent.operatorToken.kind !== ts.SyntaxKind.ExclamationEqualsEqualsToken
+      && parent.operatorToken.kind !== ts.SyntaxKind.ExclamationEqualsToken
+    )
+    || !ts.isIdentifier(parent.right)
+    || parent.right.text !== 'undefined'
+  ) return false
+  let current: ts.Expression = parent
+  while (ts.isParenthesizedExpression(current.parent)) current = current.parent
+  const logicalParent = current.parent
+  return ts.isBinaryExpression(logicalParent)
+    && (
+      logicalParent.operatorToken.kind === ts.SyntaxKind.BarBarToken
+      || logicalParent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+    )
+}
+
 function extractPredicate(baseReducer: string, candidateReducer: string, protocol: string): ExtractedPredicate {
   const base = sourceFile(reducerFile, baseReducer)
   const candidate = sourceFile(reducerFile, candidateReducer)
@@ -146,13 +170,15 @@ function extractPredicate(baseReducer: string, candidateReducer: string, protoco
       ts.isPropertyAccessExpression(node)
       && numericProperties.has(node.name.text)
       && nearestIfCondition(node)
-      && isBareBooleanOperand(node)
+      && (isBareBooleanOperand(node) || definedComparison(node))
     ) {
+      const comparison = definedComparison(node)
       guards.push({
-        expression: node.getText(candidate),
+        expression: comparison ? node.parent.getText(candidate) : node.getText(candidate),
         line: candidate.getLineAndCharacterOfPosition(node.getStart(candidate)).line + 1,
         property: node.name.text,
         receiver: node.expression.getText(candidate),
+        semantics: comparison ? 'defined-reject' : 'truthy-reject',
       })
     }
     ts.forEachChild(node, visit)
@@ -160,8 +186,9 @@ function extractPredicate(baseReducer: string, candidateReducer: string, protoco
   visit(merge.body)
 
   const properties = new Set(guards.map((guard) => guard.property))
-  if (guards.length === 0 || properties.size !== 1) {
-    throw new Error(`Expected one optional numeric truthiness property; found ${[...properties].join(', ') || 'none'}`)
+  const semantics = new Set(guards.map((guard) => guard.semantics))
+  if (guards.length === 0 || properties.size !== 1 || semantics.size !== 1) {
+    throw new Error(`Expected one optional numeric guard shape; found ${[...properties].join(', ') || 'none'}`)
   }
   const property = guards[0].property
   return {
@@ -171,18 +198,22 @@ function extractPredicate(baseReducer: string, candidateReducer: string, protoco
     property,
     guards,
     abstractValues: ['absent', 'zero', 'nonzero'],
+    semantics: guards[0].semantics,
   }
 }
 
 function generatedAlloyModel(extracted: ExtractedPredicate) {
   if (extracted.fieldType !== 'optional-number') throw new Error('Unsupported field type')
+  const implementationLive = extracted.semantics === 'truthy-reject'
+    ? 'no Before.deletedAt[card] or Before.deletedAt[card] = 0'
+    : 'no Before.deletedAt[card]'
   return `module coffee_merge_candidate_probe
 
 open coffee_merge_intent
 
-// Generated from a bare JavaScript truthiness guard over \`${extracted.property}?: number\`.
+// Generated from a ${extracted.semantics} guard over \`${extracted.property}?: number\`.
 pred implementationTreatsAsLive[card: Card] {
-  no Before.deletedAt[card] or Before.deletedAt[card] = 0
+  ${implementationLive}
 }
 
 pred semanticDisagreement {
@@ -210,7 +241,7 @@ async function ensureAlloy() {
   if (digest !== ALLOY_SHA256) throw new Error(`Unexpected Alloy digest: ${digest}`)
 }
 
-async function solve(model: string): Promise<AlloyWitness> {
+async function solve(model: string): Promise<AlloyWitness | undefined> {
   await ensureAlloy()
   const directory = await mkdtemp(join(tmpdir(), 'coffee-alloy-witness-'))
   const output = join(directory, 'output')
@@ -232,7 +263,7 @@ async function solve(model: string): Promise<AlloyWitness> {
     ], { stdio: ['ignore', 'ignore', 'pipe'] })
     const solutionName = (await readdir(output))
       .find((name) => name.endsWith('-solution-0.json'))
-    if (!solutionName) throw new Error('Alloy found no semantic disagreement')
+    if (!solutionName) return undefined
     const solution = JSON.parse(await readFile(join(output, solutionName), 'utf8')) as {
       instances: Array<{
         skolems: Record<string, { data: string[][] }>
@@ -257,10 +288,13 @@ async function solve(model: string): Promise<AlloyWitness> {
   }
 }
 
-async function loadCandidate() {
+async function loadCandidate(reducerOverride?: string) {
   const directory = await mkdtemp(join(tmpdir(), 'coffee-alloy-replay-'))
   for (const file of candidateFiles) {
-    await writeFile(join(directory, basename(file)), gitShow(candidateRef, file))
+    const source = file === reducerFile && reducerOverride
+      ? reducerOverride
+      : gitShow(candidateRef, file)
+    await writeFile(join(directory, basename(file)), source)
   }
   const nonce = Date.now()
   const protocol = await import(`${pathToFileURL(join(directory, 'p2pProtocol.ts')).href}?probe=${nonce}`)
@@ -300,8 +334,8 @@ function canonical(value: unknown): string {
   return JSON.stringify(value)
 }
 
-async function replay(witness: AlloyWitness) {
-  const candidate = await loadCandidate()
+async function replay(witness: AlloyWitness, reducerOverride?: string) {
+  const candidate = await loadCandidate(reducerOverride)
   try {
     const prefix = [
       signed(event(1, 'card.created', { cardId: 'target', content: 'Target', authorName: 'A', createdAt: 0 })),
@@ -334,6 +368,11 @@ function printReport(
   extracted: ExtractedPredicate,
   witness: AlloyWitness,
   replayed: Awaited<ReturnType<typeof replay>>,
+  fixed: {
+    extracted: ExtractedPredicate
+    witness: AlloyWitness | undefined
+    replayed: Awaited<ReturnType<typeof replay>>
+  },
 ) {
   const guardLines = extracted.guards
     .map((guard) => `  ${guard.expression} (${reducerFile}:${guard.line})`)
@@ -351,6 +390,7 @@ OPERATION
 EXTRACTED PREDICATE
   ${extracted.property}?: number (${protocolFile}:${extracted.fieldLine})
 ${guardLines}
+  guard semantics: ${extracted.semantics}
   JavaScript partition: ${extracted.abstractValues.join(' | ')}
 
 HUMAN INTENT
@@ -371,6 +411,27 @@ ${replayed.trace.map((step) => `  ${step}`).join('\n')}
 VERDICT
   FAIL cards-live: candidate treats deletedAt=0 as live.
   Evidence: TypeScript AST → Alloy counterexample → real reducer replay.`)
+
+  console.log(`
+
+PAIRED CONTROL
+  faulty guard: ${extracted.semantics}
+    Alloy: SAT disagreement
+    real reducer changes invalid state: ${replayed.changed ? 'yes' : 'no'}
+  corrected guard: ${fixed.extracted.semantics}
+    Alloy: ${fixed.witness ? 'SAT disagreement' : 'UNSAT disagreement'}
+    real reducer changes invalid state: ${fixed.replayed.changed ? 'yes' : 'no'}
+
+CONTROL VERDICT
+  ${!fixed.witness && !fixed.replayed.changed ? 'PASS' : 'FAIL'} same intent distinguishes faulty and corrected implementations.`)
+}
+
+function correctedReducer(source: string) {
+  const corrected = source
+    .replace('    || target.deletedAt\n', '    || target.deletedAt !== undefined\n')
+    .replace('      || source.deletedAt\n', '      || source.deletedAt !== undefined\n')
+  if (corrected === source) throw new Error('Could not construct corrected control')
+  return corrected
 }
 
 const baseReducer = gitShow(baseRef, reducerFile)
@@ -378,8 +439,24 @@ const candidateReducer = gitShow(candidateRef, reducerFile)
 const protocol = gitShow(candidateRef, protocolFile)
 const extracted = extractPredicate(baseReducer, candidateReducer, protocol)
 const witness = await solve(generatedAlloyModel(extracted))
+if (!witness) throw new Error('Expected the candidate predicate to disagree with intent')
 const replayed = await replay(witness)
-printReport(extracted, witness, replayed)
-if (!replayed.allEventsValid || !replayed.witnessReached || !replayed.changed || !replayed.mergedDeletedSource) {
+const fixedReducer = correctedReducer(candidateReducer)
+const fixedExtracted = extractPredicate(baseReducer, fixedReducer, protocol)
+const fixedWitness = await solve(generatedAlloyModel(fixedExtracted))
+const fixedReplayed = await replay(witness, fixedReducer)
+printReport(extracted, witness, replayed, {
+  extracted: fixedExtracted,
+  witness: fixedWitness,
+  replayed: fixedReplayed,
+})
+if (
+  !replayed.allEventsValid
+  || !replayed.witnessReached
+  || !replayed.changed
+  || !replayed.mergedDeletedSource
+  || fixedWitness
+  || fixedReplayed.changed
+) {
   process.exitCode = 1
 }

@@ -94,3 +94,8 @@ The human-written Alloy model only states that a card is live when it has no
 deletion timestamp. It does not name zero. The generated candidate model
 derives `absent | zero | nonzero` from `deletedAt?: number` and JavaScript
 truthiness.
+
+The command also constructs a corrected in-memory control that uses
+`deletedAt !== undefined`. The same intent reports a disagreement for the
+candidate and no disagreement for the corrected control. Both variants replay
+through the real reducer module.
