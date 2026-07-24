@@ -17,7 +17,20 @@ describe("artifact store", () => {
     const spec: ArtifactSpec = {
       name: "Replay Bridge",
       description: "A bridge retained as durable evidence.",
-      affordance: { kind: "support", span: 6 },
+      graph: {
+        nodes: [
+          { id: "begin", kind: "start" },
+          {
+            id: "bridge",
+            kind: "surface",
+            input: "begin",
+            x: 11,
+            y: -2.55,
+            width: 6,
+            height: 0.4,
+          },
+        ],
+      },
       parts: [
         {
           primitive: "box",
@@ -37,6 +50,7 @@ describe("artifact store", () => {
     const replayable = await listArtifacts();
 
     expect(saved.receipt.specHash).toHaveLength(64);
+    expect(saved.receipt.admission.accepted).toBe(true);
     expect(replayable).toEqual([saved]);
   });
 });

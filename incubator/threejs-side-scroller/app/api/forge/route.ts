@@ -1,7 +1,7 @@
 import { validateArtifactSpec } from "../../../lib/artifact";
 import { forgeInHarnessProcess } from "../../../lib/forge-process";
 import { saveArtifact } from "../../../lib/store";
-import { artifactCanClearGap } from "../../../lib/game-engine";
+import { evaluateArtifact } from "../../../lib/game-engine";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,8 +22,8 @@ export async function POST(request: Request) {
 
     const proposal = await forgeInHarnessProcess(prompt);
     const spec = validateArtifactSpec(proposal.spec);
-    if (!artifactCanClearGap(spec)) {
-      throw new Error("Pi submitted an artifact that cannot clear the gap");
+    if (!evaluateArtifact(spec).accepted) {
+      throw new Error("Pi submitted an artifact outside the playable envelope");
     }
     const artifact = await saveArtifact({
       prompt,

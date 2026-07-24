@@ -7,6 +7,7 @@ import {
   type ArtifactSpec,
   type ForgedArtifact,
 } from "./artifact";
+import { evaluateArtifact } from "./game-engine";
 
 let database: Database | undefined;
 
@@ -44,10 +45,15 @@ export async function saveArtifact(input: {
   model: string;
   spec: ArtifactSpec;
 }): Promise<ForgedArtifact> {
-  const canonical = JSON.stringify(input.spec);
+  const spec = validateArtifactSpec(input.spec);
+  const admission = evaluateArtifact(spec);
+  if (!admission.accepted) {
+    throw new Error("artifact failed playable-envelope admission");
+  }
+  const canonical = JSON.stringify(spec);
   const specHash = createHash("sha256").update(canonical).digest("hex");
   const id = createHash("sha256")
-    .update(JSON.stringify({ prompt: input.prompt, model: input.model, spec: input.spec }))
+    .update(JSON.stringify({ prompt: input.prompt, model: input.model, spec }))
     .digest("hex")
     .slice(0, 20);
   const createdAt = new Date().toISOString();
@@ -70,6 +76,7 @@ export async function saveArtifact(input: {
         model: input.model,
         createdAt,
         specHash,
+        admission,
       }, null, 2)}\n`,
     ),
   ]);
@@ -78,8 +85,8 @@ export async function saveArtifact(input: {
     id,
     prompt: input.prompt,
     model: input.model,
-    spec: input.spec,
-    receipt: { createdAt, specHash },
+    spec,
+    receipt: { createdAt, specHash, admission },
   };
 }
 
@@ -103,18 +110,25 @@ export async function listArtifacts(limit = 8): Promise<ForgedArtifact[]> {
     )
     .all(limit);
 
-  return rows.map((row) => {
+  return rows.flatMap((row) => {
     const canonical = row.spec_json;
-    return {
-      id: row.id,
-      prompt: row.prompt,
-      model: row.model,
-      spec: validateArtifactSpec(JSON.parse(canonical)),
-      receipt: {
-        createdAt: row.created_at,
-        specHash: createHash("sha256").update(canonical).digest("hex"),
-      },
-    };
+    try {
+      const spec = validateArtifactSpec(JSON.parse(canonical));
+      return [{
+        id: row.id,
+        prompt: row.prompt,
+        model: row.model,
+        spec,
+        receipt: {
+          createdAt: row.created_at,
+          specHash: createHash("sha256").update(canonical).digest("hex"),
+          admission: evaluateArtifact(spec),
+        },
+      }];
+    } catch {
+      // Preserve v1 rows on disk but omit them from the incompatible v2 replay list.
+      return [];
+    }
   });
 }
 

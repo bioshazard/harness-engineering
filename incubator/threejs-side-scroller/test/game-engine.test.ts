@@ -1,62 +1,99 @@
 import { describe, expect, test } from "bun:test";
 import type { ArtifactSpec } from "../lib/artifact";
 import {
-  artifactCanClearGap,
-  compileArtifactMechanic,
+  compileMechanicGraph,
+  createMechanicRuntime,
+  stepMechanic,
 } from "../lib/game-engine";
 
-const part: ArtifactSpec["parts"][number] = {
-  primitive: "box",
-  position: [0, 0, 0],
-  scale: [1, 1, 1],
-  rotation: [0, 0, 0],
-  color: "#78f0c3",
+const delayedBridge: ArtifactSpec = {
+  name: "Delayed Bridge",
+  description: "Contact and a short delay deploy a surface.",
+  graph: {
+    nodes: [
+      { id: "approach", kind: "contact", x: 6.5, width: 2 },
+      { id: "pause", kind: "delay", input: "approach", seconds: 0.25 },
+      {
+        id: "bridge",
+        kind: "surface",
+        input: "pause",
+        x: 11,
+        y: -2.55,
+        width: 6,
+        height: 0.4,
+      },
+    ],
+  },
+  parts: [
+    {
+      primitive: "box",
+      position: [0, 0, 0],
+      scale: [6, 0.3, 2],
+      rotation: [0, 0, 0],
+      color: "#78f0c3",
+    },
+  ],
 };
 
-describe("trusted artifact compiler", () => {
-  test("compiles a full-span support into a gap bridge", () => {
-    const spec: ArtifactSpec = {
-      name: "Bridge",
-      description: "A bridge covering the complete gap.",
-      affordance: { kind: "support", span: 6 },
-      parts: [part],
-    };
-
-    expect(compileArtifactMechanic(spec)).toEqual({
-      kind: "support",
-      x: 11,
-      y: -2.55,
-      width: 6,
-      height: 0.4,
-    });
-    expect(artifactCanClearGap(spec)).toBe(true);
+describe("trusted mechanic compiler", () => {
+  test("compiles only declared graph nodes", () => {
+    expect(compileMechanicGraph(delayedBridge)).toEqual(
+      delayedBridge.graph.nodes,
+    );
   });
 
-  test("rejects support too short to cover the gap", () => {
-    const spec: ArtifactSpec = {
-      name: "Short bridge",
-      description: "A bridge that leaves dangerous edges.",
-      affordance: { kind: "support", span: 5.9 },
-      parts: [part],
-    };
+  test("resolves contact and delay before activating an actuator", () => {
+    const runtime = createMechanicRuntime(delayedBridge);
 
-    expect(artifactCanClearGap(spec)).toBe(false);
+    expect(stepMechanic(runtime, 0, { x: 6.5, y: -2 }).platforms).toEqual([]);
+    expect(stepMechanic(runtime, 0.2, { x: 7, y: -2 }).platforms).toEqual([]);
+    expect(stepMechanic(runtime, 0.25, { x: 7, y: -2 }).platforms).toEqual([
+      {
+        id: "bridge",
+        x: 11,
+        y: -2.55,
+        width: 6,
+        height: 0.4,
+        deltaX: 0,
+        deltaY: 0,
+      },
+    ]);
   });
 
-  test("compiles a launcher and proves its minimum flight clears the gap", () => {
-    const spec: ArtifactSpec = {
-      name: "Launcher",
-      description: "A launcher beside the gap.",
-      affordance: { kind: "propel", force: 9 },
-      parts: [part],
-    };
+  test("keeps a translating surface absent until its input fires", () => {
+    const moving = {
+      ...delayedBridge,
+      graph: {
+        nodes: [
+          { id: "approach", kind: "contact", x: 6.5, width: 2 },
+          {
+            id: "ferry",
+            kind: "translate",
+            input: "approach",
+            x: 8,
+            y: -2.55,
+            width: 3,
+            height: 0.4,
+            deltaX: 5,
+            deltaY: 0,
+            duration: 1.2,
+          },
+        ],
+      },
+    } satisfies ArtifactSpec;
+    const runtime = createMechanicRuntime(moving);
 
-    expect(compileArtifactMechanic(spec)).toEqual({
-      kind: "propel",
-      x: 7.15,
-      width: 1.8,
-      force: 9,
-    });
-    expect(artifactCanClearGap(spec)).toBe(true);
+    expect(stepMechanic(runtime, 0, { x: 0, y: -2 }).platforms).toEqual([]);
+    expect(stepMechanic(runtime, 0.5, { x: 6.5, y: -2 }).platforms).toEqual([
+      {
+        id: "ferry",
+        x: 8,
+        y: -2.55,
+        width: 3,
+        height: 0.4,
+        deltaX: 0,
+        deltaY: 0,
+      },
+    ]);
   });
 });

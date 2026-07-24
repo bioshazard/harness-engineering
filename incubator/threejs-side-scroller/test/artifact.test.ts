@@ -3,8 +3,21 @@ import { validateArtifactSpec, type ArtifactSpec } from "../lib/artifact";
 
 const validArtifact: ArtifactSpec = {
   name: "Pocket Bridge",
-  description: "A compact bridge that unfolds across the gap.",
-  affordance: { kind: "support", span: 6 },
+  description: "A compact bridge deployed by the start signal.",
+  graph: {
+    nodes: [
+      { id: "begin", kind: "start" },
+      {
+        id: "bridge",
+        kind: "surface",
+        input: "begin",
+        x: 11,
+        y: -2.55,
+        width: 6,
+        height: 0.4,
+      },
+    ],
+  },
   parts: [
     {
       primitive: "box",
@@ -17,38 +30,71 @@ const validArtifact: ArtifactSpec = {
 };
 
 describe("artifact harness grammar", () => {
-  test("accepts a bounded artifact", () => {
+  test("accepts a bounded acyclic graph", () => {
     expect(validateArtifactSpec(validArtifact)).toEqual(validArtifact);
   });
 
-  test("rejects capabilities outside the grammar", () => {
+  test("rejects capabilities outside the node grammar", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,
-        affordance: { kind: "run_shell", command: "rm -rf data" },
+        graph: {
+          nodes: [
+            { id: "begin", kind: "start" },
+            { id: "escape", kind: "run_shell", input: "begin" },
+          ],
+        },
       }),
-    ).toThrow("affordance.kind");
+    ).toThrow("kind is invalid");
   });
 
-  test("rejects the redundant connect affordance", () => {
+  test("rejects cyclic logic", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,
-        affordance: { kind: "connect", span: 6 },
+        graph: {
+          nodes: [
+            { id: "a", kind: "delay", input: "b", seconds: 0.1 },
+            { id: "b", kind: "delay", input: "a", seconds: 0.1 },
+            {
+              id: "bridge",
+              kind: "surface",
+              input: "a",
+              x: 11,
+              y: -2.55,
+              width: 6,
+              height: 0.4,
+            },
+          ],
+        },
       }),
-    ).toThrow("affordance.kind");
+    ).toThrow("acyclic");
   });
 
-  test("rejects support that cannot span the complete gap", () => {
+  test("rejects actuator chaining", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,
-        affordance: { kind: "support", span: 5.9 },
+        graph: {
+          nodes: [
+            { id: "begin", kind: "start" },
+            validArtifact.graph.nodes[1],
+            {
+              id: "second",
+              kind: "surface",
+              input: "bridge",
+              x: 12,
+              y: -2.55,
+              width: 2,
+              height: 0.4,
+            },
+          ],
+        },
       }),
-    ).toThrow("affordance.span");
+    ).toThrow("cannot use actuator");
   });
 
-  test("rejects undeclared fields instead of silently dropping them", () => {
+  test("rejects undeclared fields", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,

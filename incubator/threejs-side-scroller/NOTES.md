@@ -1,7 +1,7 @@
-# Three.js side-scroller v1
+# Three.js side-scroller v2
 
-**Question:** Can a strict Pi Agent Core worker invent bounded, interactive
-artifacts which a game-engine harness safely compiles into its world?
+**Question:** Can a strict Pi Agent Core worker compose genuinely different
+mechanics without receiving code authority?
 
 Run:
 
@@ -12,26 +12,40 @@ bun run dev
 
 Controls: `A` / `D` to move, `Space` to jump. Reach the glowing ring.
 
-The forge backend gives Pi one tool: `submit_artifact`. Pi has no filesystem,
-shell, database, browser, network, or source-editing capability. The tool accepts
-a bounded visual grammar and one of two mechanics:
+Pi receives one declarative tool and no filesystem, shell, database, browser,
+network, or source-editing capability. Its artifact contains bounded visuals and
+an acyclic mechanic graph:
 
-- `support(span)` becomes a collision surface covering the gap.
-- `propel(force)` becomes a launch zone beside the gap.
+- sensors: `start`, `contact`
+- logic: `delay`
+- actuators: `surface`, `impulse`, `translate`
 
-The harness rejects valid-looking artifacts that cannot clear the gap. It then
-persists the proposal and receipt before trusted Three.js code compiles the
-artifact into geometry and physics.
+Sensors and logic may feed actuators; actuators cannot feed other nodes. The
+harness rejects unknown fields, cycles, dangling references, actuator chaining,
+and geometry, force, motion, surface, or node budget violations.
 
-Runtime state and artifact receipts live under gitignored `data/`.
-Saved artifacts can be replayed without another model call. The UI exposes the
-manifest, model, content hash, independent clearability verdict, and completion
-receipt.
+Schema validity is insufficient. A headless trusted runtime simulates six
+ordinary approach and jump timings. At least four must clear the gap. The same
+runtime drives the Three.js world after admission. The graph, model, content
+hash, trial matrix, and completion evidence are persisted before replay.
 
-**Probe result:** A live `openai-codex/gpt-5.4` Agent Core worker produced a
-bounded spring launcher that completed the level. The harness rejects missing
-tool calls, unknown fields, redundant capabilities, geometry outside budgets,
-and mechanically insufficient artifacts.
+Run the live evidence probe:
 
-This remains one level, one obstacle, one worker, and one declarative tool. It is
-an inspectable authority probe, not a general game-engine API.
+```sh
+bun run probe
+```
+
+**Probe result:** A live `openai-codex/gpt-5.4` worker produced three admitted,
+mechanically distinct artifacts:
+
+- `luminous-span` — `surface` — 6/6 trials
+- `spring-arc` — `impulse + translate` — 6/6 trials
+- `approach-ferry` — `translate` — 6/6 trials
+
+The translating ferry is impossible to express with v1's `support` or `propel`
+choice. This is evidence that composition expanded semantics while authority
+remained inside trusted validators, simulation, compilation, and persistence.
+
+The probe remains one gap, one worker, six node kinds, and a one-shot acyclic
+graph. Stateful graphs, richer levels, and general game-engine APIs remain
+deliberately deferred.

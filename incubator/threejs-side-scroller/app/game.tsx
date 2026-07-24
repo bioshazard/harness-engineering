@@ -4,12 +4,12 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { ForgedArtifact } from "../lib/artifact";
 import {
-  compileArtifactMechanic,
-  artifactCanClearGap,
+  createMechanicRuntime,
   FLOOR_Y,
   GAP_END,
   GAP_START,
   PLAYER_SIZE,
+  stepMechanic,
   WORLD_END,
 } from "../lib/game-engine";
 
@@ -120,15 +120,15 @@ export default function Game() {
       return { x, y, width, height: 0.55 };
     });
 
-    let propulsion:
-      | { x: number; width: number; force: number }
-      | undefined;
+    const mechanicMeshes = new Map<string, THREE.Mesh>();
+    let mechanicRuntime = artifact
+      ? createMechanicRuntime(artifact.spec)
+      : undefined;
+    let mechanicElapsed = 0;
 
     if (artifact) {
-      const mechanic = compileArtifactMechanic(artifact.spec);
-      const anchorX = mechanic.x;
       const artifactGroup = new THREE.Group();
-      artifactGroup.position.set(anchorX, FLOOR_Y + 0.2, 0);
+      artifactGroup.position.set((GAP_START + GAP_END) / 2, FLOOR_Y + 0.2, 0);
       artifactGroup.name = artifact.spec.name;
       for (const part of artifact.spec.parts) {
         let geometry: THREE.BufferGeometry;
@@ -165,19 +165,26 @@ export default function Game() {
       }
       scene.add(artifactGroup);
 
-      if (mechanic.kind === "support") {
-        platforms.push({
-          x: mechanic.x,
-          y: mechanic.y,
-          width: mechanic.width,
-          height: mechanic.height,
-        });
-      } else {
-        propulsion = {
-          x: mechanic.x,
-          width: mechanic.width,
-          force: mechanic.force,
-        };
+      for (const node of artifact.spec.graph.nodes) {
+        if (node.kind === "surface" || node.kind === "translate") {
+          const mesh = box(
+            scene,
+            [node.width, node.height, 3],
+            node.kind === "translate" ? 0xffb85c : 0x78f0c3,
+            [node.x, node.y, 0],
+          );
+          mesh.visible = node.kind === "translate";
+          mechanicMeshes.set(node.id, mesh);
+        }
+        if (node.kind === "impulse") {
+          const mesh = box(
+            scene,
+            [node.width, 0.18, 2.4],
+            0xff6b9f,
+            [node.x, FLOOR_Y + 0.09, 0],
+          );
+          mechanicMeshes.set(node.id, mesh);
+        }
       }
     }
 
@@ -239,6 +246,7 @@ export default function Game() {
     let velocityX = 0;
     let velocityY = 0;
     let grounded = true;
+    let groundedMechanicPlatform: string | undefined;
     let jumpHeld = false;
     let cameraX = 0;
     let lastDistance = -1;
@@ -249,6 +257,11 @@ export default function Game() {
       player.rotation.set(0, 0, 0);
       velocityX = 0;
       velocityY = 0;
+      groundedMechanicPlatform = undefined;
+      mechanicElapsed = 0;
+      mechanicRuntime = artifact
+        ? createMechanicRuntime(artifact.spec)
+        : undefined;
       cameraX = 0;
       finished = false;
       setWon(false);
@@ -278,6 +291,33 @@ export default function Game() {
     const animate = () => {
       frame = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 1 / 30);
+      mechanicElapsed += dt;
+
+      const mechanicStep = mechanicRuntime
+        ? stepMechanic(mechanicRuntime, mechanicElapsed, {
+            x: player.position.x,
+            y: player.position.y,
+          })
+        : { platforms: [] };
+      for (const node of artifact?.spec.graph.nodes ?? []) {
+        if (node.kind !== "surface" && node.kind !== "translate") continue;
+        const mesh = mechanicMeshes.get(node.id);
+        const platform = mechanicStep.platforms.find(
+          (candidate) => candidate.id === node.id,
+        );
+        if (!mesh) continue;
+        mesh.visible = Boolean(platform);
+        if (platform) mesh.position.set(platform.x, platform.y, 0);
+      }
+      if (groundedMechanicPlatform) {
+        const carrier = mechanicStep.platforms.find(
+          (platform) => platform.id === groundedMechanicPlatform,
+        );
+        if (carrier) {
+          player.position.x += carrier.deltaX;
+          player.position.y += carrier.deltaY;
+        }
+      }
 
       const direction = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
       velocityX += direction * 22 * dt;
@@ -290,6 +330,12 @@ export default function Game() {
         grounded = false;
       }
       jumpHeld = wantsJump;
+      if (mechanicStep.impulse) {
+        velocityX = Math.max(velocityX, mechanicStep.impulse.velocityX);
+        velocityY = mechanicStep.impulse.velocityY;
+        grounded = false;
+        groundedMechanicPlatform = undefined;
+      }
       velocityY -= 25 * dt;
 
       const previousY = player.position.y;
@@ -302,6 +348,7 @@ export default function Game() {
         player.position.x + PLAYER_SIZE * 0.38 < GAP_START ||
         player.position.x - PLAYER_SIZE * 0.38 > GAP_END;
       let landingY = overGround ? FLOOR_Y : Number.NEGATIVE_INFINITY;
+      let landingMechanicPlatform: string | undefined;
       for (const platform of platforms) {
         const top = platform.y + platform.height / 2;
         const withinX =
@@ -316,24 +363,33 @@ export default function Game() {
           landingY = Math.max(landingY, top);
         }
       }
+      for (const platform of mechanicStep.platforms) {
+        const top = platform.y + platform.height / 2;
+        const withinX =
+          player.position.x + PLAYER_SIZE * 0.38 >
+            platform.x - platform.width / 2 &&
+          player.position.x - PLAYER_SIZE * 0.38 <
+            platform.x + platform.width / 2;
+        if (
+          withinX &&
+          velocityY <= 0 &&
+          previousBottom >= top - 0.12 &&
+          playerBottom <= top &&
+          top > landingY
+        ) {
+          landingY = top;
+          landingMechanicPlatform = platform.id;
+        }
+      }
 
       if (playerBottom <= landingY && velocityY <= 0) {
         player.position.y = landingY + PLAYER_SIZE / 2;
         velocityY = 0;
         grounded = true;
+        groundedMechanicPlatform = landingMechanicPlatform;
       } else {
         grounded = false;
-      }
-
-      if (
-        propulsion &&
-        Math.abs(player.position.x - propulsion.x) < propulsion.width / 2 &&
-        player.position.y < FLOOR_Y + 1.5 &&
-        velocityY <= 0
-      ) {
-        velocityY = propulsion.force;
-        velocityX = Math.max(velocityX, 7.2);
-        grounded = false;
+        groundedMechanicPlatform = undefined;
       }
 
       if (player.position.y < -9) reset();
@@ -467,7 +523,9 @@ export default function Game() {
           <div className="artifact-card">
             <strong>{artifact.spec.name}</strong>
             <span>{artifact.spec.description}</span>
-            <code>{artifact.spec.affordance.kind}</code>
+            <code>
+              {artifact.spec.graph.nodes.map((node) => node.kind).join(" → ")}
+            </code>
             <details className="evidence">
               <summary>Inspect evidence</summary>
               <dl>
@@ -484,8 +542,11 @@ export default function Game() {
                   <dd>{artifact.receipt.createdAt}</dd>
                 </div>
                 <div>
-                  <dt>Clearable</dt>
-                  <dd>{artifactCanClearGap(artifact.spec) ? "verified" : "no"}</dd>
+                  <dt>Admission</dt>
+                  <dd>
+                    {artifact.receipt.admission.passedTrials}/
+                    {artifact.receipt.admission.trials.length} trials
+                  </dd>
                 </div>
               </dl>
               <pre>{JSON.stringify(artifact.spec, null, 2)}</pre>
