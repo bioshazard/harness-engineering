@@ -1,4 +1,5 @@
 import { coffeeMergeIntent } from './coffee-merge-intent.ts'
+import { generatedMergeStateSpace } from './coffee-merge-state-space.ts'
 
 export type Card = {
   id: string
@@ -60,6 +61,7 @@ export type ScenarioResult = {
   event: unknown
   after: unknown
   checks: CheckResult[]
+  witness?: unknown
 }
 
 const statement = (id: string) => {
@@ -267,6 +269,6 @@ export function runScenarios(apply: Reducer, materialize: Materialize) {
     staleUpdate(apply),
     invalidMerges(apply),
     concurrentMerge(materialize),
+    generatedMergeStateSpace(apply, materialize),
   ]
 }
-

@@ -33,6 +33,7 @@ export const coffeeMergeIntent: ChangeIntent = {
     { id: 'sources-exist', statement: 'Each source card exists.' },
     { id: 'target-exists', statement: 'The target card exists.' },
     { id: 'cards-distinct', statement: 'Each source card differs from the target card.' },
+    { id: 'sources-unique', statement: 'Each source card appears once.' },
     { id: 'cards-pending', statement: 'Each card is pending.' },
     { id: 'cards-live', statement: 'No card is deleted or already merged.' },
   ],

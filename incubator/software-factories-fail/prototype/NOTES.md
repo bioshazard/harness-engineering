@@ -99,3 +99,139 @@ The useful result is narrower:
 
 Can the probe derive a bounded state space from transition read sets and
 preconditions, instead of using hand-written scenarios?
+
+## Generated-state result
+
+Partly.
+
+The read set identifies relevant state. It does not select useful finite
+values. The probe now declares nine finite dimensions for the merge transition.
+The generic generator forms their Cartesian product.
+
+The generated state space contains:
+
+- 16,384 cases;
+- 16 valid merge cases;
+- 16,368 invalid merge cases; and
+- true and false coverage for each declared precondition.
+
+The generator found 48 contract failures.
+
+The smallest failure has this state:
+
+```text
+source cards
+  state: pending
+  deletedAt: 0
+
+target card
+  state: pending
+  deletedAt: absent
+```
+
+The merge reducer treats `deletedAt: 0` as false. It merges the deleted source
+cards and replaces their deletion timestamps.
+
+This state is reachable through the real event materializer:
+
+```text
+card.created at 0
+card.deleted at 0
+cards.merged at 10
+```
+
+The protocol validators accept finite zero timestamps. The counterexample is
+therefore not only a raw type combination.
+
+## Answer
+
+A read set and finite abstractions can generate bounded behavior cases without
+an LLM.
+
+A human still selects the abstraction. This selection matters. The
+`absent/zero/positive` timestamp abstraction found a failure that the
+hand-written cases missed.
+
+The generator must combine three things:
+
+1. transition reads;
+2. declared finite abstractions; and
+3. reachability through authoritative transitions.
+
+## New next question
+
+Can the TypeScript analyzer derive the reducer read set and produce an explicit
+list of state dimensions that still need human abstraction?
+
+## Alloy vertical-slice result
+
+Yes, for one narrow predicate.
+
+The probe uses existing machinery:
+
+- the TypeScript AST finds `deletedAt?: number`;
+- the AST finds bare `target.deletedAt` and `source.deletedAt` guards;
+- JavaScript truthiness gives `absent | zero | nonzero`;
+- Alloy searches for a disagreement with the declared meaning of `live`; and
+- Coffee's real reducer replays the Alloy instance.
+
+The human-written model states:
+
+```text
+A card is live iff it has no deletion timestamp.
+Deleted cards cannot participate in merge.
+```
+
+It does not name zero.
+
+Alloy returns:
+
+```text
+source.deletedAt = 0
+```
+
+The probe then replays:
+
+```text
+card.created(target, createdAt=0)
+card.created(source, createdAt=0)
+card.deleted(source, deletedAt=0)
+cards.merged(source, target, mergedAt=10)
+```
+
+Every event passes the candidate protocol validator. The materializer reaches
+the Alloy state. The candidate reducer changes the board and merges the deleted
+source.
+
+The useful division is:
+
+```text
+human     domain meaning and invariant
+AST       implementation predicate and source provenance
+Alloy     bounded disagreement witness
+reducer   concrete confirmation
+```
+
+## Alloy slice limits
+
+The AST translator supports one pattern: a bare truthiness guard over an
+optional numeric property. It is not a JavaScript-to-Alloy compiler.
+
+The Alloy model covers the lifecycle precondition, not the full merge reducer.
+The replay checks protocol event validators and materialization. It does not
+check signatures, author admission, or network delivery.
+
+The result supports the proposed review artifact. It does not yet support a
+general theory graph.
+
+## Next question
+
+Can the same intent model classify both implementations?
+
+```text
+candidate truthiness guard       SAT disagreement
+explicit undefined comparison   UNSAT disagreement
+```
+
+This would test whether the adapter represents predicate semantics instead of
+encoding this one failure.

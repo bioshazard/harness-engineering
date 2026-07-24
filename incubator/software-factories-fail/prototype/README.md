@@ -59,3 +59,38 @@ bun incubator/software-factories-fail/prototype/coffee-behavior-probe.ts
 
 The behavior probe loads the real reducer from the candidate Git revision. It
 does not copy or reimplement merge behavior.
+
+The final scenario derives a bounded state space from:
+
+- the declared transition read set;
+- finite values for each read;
+- executable preconditions; and
+- executable postconditions.
+
+It currently generates 16,384 cases. A contract failure makes batch mode exit
+with a nonzero status and prints the smallest witness.
+
+## Alloy semantic witness
+
+Run the end-to-end PR witness:
+
+```bash
+bun incubator/software-factories-fail/prototype/coffee-alloy-witness.ts
+```
+
+The probe:
+
+1. reads Coffee base and candidate revisions;
+2. extracts optional numeric fields and bare truthiness guards with the
+   TypeScript AST;
+3. generates a narrow candidate predicate;
+4. asks Alloy for a disagreement with the human-written merge intent; and
+5. replays the Alloy witness through Coffee's real candidate reducer.
+
+The command downloads the pinned Alloy 6.2.0 distribution JAR to `tmp/` when
+needed and verifies its SHA-256 digest.
+
+The human-written Alloy model only states that a card is live when it has no
+deletion timestamp. It does not name zero. The generated candidate model
+derives `absent | zero | nonzero` from `deletedAt?: number` and JavaScript
+truthiness.
