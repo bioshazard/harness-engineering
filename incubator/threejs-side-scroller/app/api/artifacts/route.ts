@@ -7,9 +7,9 @@ export async function GET() {
   try {
     return Response.json({ artifacts: await listArtifacts() });
   } catch (error) {
-    console.error("artifact replay listing failed", error);
+    console.error("saved object listing failed", error);
     return Response.json(
-      { error: "Saved artifacts are unavailable." },
+      { error: "Saved objects are unavailable." },
       { status: 500 },
     );
   }

@@ -5,6 +5,7 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
+    "check-demo": "bun run scripts/check-demo.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

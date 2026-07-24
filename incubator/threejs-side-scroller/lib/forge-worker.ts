@@ -4,15 +4,18 @@ import { Agent, type AgentTool } from "@earendil-works/pi-agent-core";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 import { ArtifactSpecSchema, validateArtifactSpec, type ArtifactSpec } from "./artifact";
 import { loadPiCredentials } from "./credentials";
-import { artifactCanClearGap } from "./game-engine";
+import { runPlaytest } from "./game-engine";
 
-const SYSTEM_PROMPT = `You are the artifact imagination worker inside a small side-scrolling game.
-The player faces a six-unit-wide gap. Invent one useful artifact from their request.
-You have exactly one capability: submit_artifact. Call it exactly once.
-Express all appearance using its bounded primitive grammar and choose exactly one
-affordance. A support must span the complete gap; propulsion must launch across
-it. Do not describe code, files, tools, or implementation. Interesting,
-surprising designs are welcome, but the artifact must clear the gap.`;
+const SYSTEM_PROMPT = `You make objects inside a funny side-scrolling game.
+The player faces a six-unit-wide gap from x=8 to x=14. Invent one object.
+You have exactly one capability: submit_artifact. Submit one complete object.
+Express appearance with bounded primitives. Express behavior as an acyclic graph:
+start/contact sensors and delay logic may feed surface, impulse, or translate
+actuators. Actuators cannot feed other nodes. Prefer composed behavior over a
+plain bridge or launcher. The object may help, fail, or behave in a funny way.
+Do not describe code, files, tools, or implementation. The harness records a
+small playtest after it accepts the safe graph. If the tool rejects unsafe data,
+correct it once.`;
 
 export async function forgeWithPi(prompt: string): Promise<{
   model: string;
@@ -31,22 +34,27 @@ export async function forgeWithPi(prompt: string): Promise<{
   }
 
   let proposal: ArtifactSpec | undefined;
+  let attempts = 0;
   const submitArtifact: AgentTool = {
     name: "submit_artifact",
-    label: "Submit artifact",
+    label: "Submit object",
     description:
-      "Submit the complete bounded artifact proposal. This is your only game capability.",
+      "Submit the complete safe object. This is your only game capability.",
     parameters: ArtifactSpecSchema,
     async execute(_toolCallId, params) {
       if (proposal) throw new Error("only one artifact may be submitted");
+      attempts += 1;
+      if (attempts > 2) throw new Error("artifact correction budget exhausted");
       const candidate = validateArtifactSpec(params);
-      if (!artifactCanClearGap(candidate)) {
-        throw new Error("artifact does not span or clear the complete gap");
-      }
+      const playtest = runPlaytest(candidate);
       proposal = candidate;
       return {
-        content: [{ type: "text", text: "Artifact proposal accepted by the harness." }],
-        details: { accepted: true },
+        content: [{ type: "text", text: "Safe object added to the game." }],
+        details: {
+          accepted: true,
+          clearsGap: playtest.clearsGap,
+          passedRuns: playtest.passedRuns,
+        },
       };
     },
   };

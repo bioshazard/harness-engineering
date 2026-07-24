@@ -191,7 +191,7 @@ kbd {
   flex-direction: column;
   gap: 3px;
   margin-top: 12px;
-  padding: 11px 64px 11px 12px;
+  padding: 11px 12px;
   border-left: 2px solid #ffd36a;
   border-radius: 7px;
   background: rgb(255 255 255 / 5%);
@@ -206,12 +206,17 @@ kbd {
   line-height: 1.35;
 }
 
-.artifact-card code {
-  position: absolute;
-  top: 12px;
-  right: 10px;
-  color: #ffd36a;
+.playtest {
+  margin: 7px 0 0;
   font-size: 0.7rem;
+}
+
+.playtest.pass {
+  color: #78f0c3;
+}
+
+.playtest.fail {
+  color: #ff9f6b;
 }
 
 .evidence {
