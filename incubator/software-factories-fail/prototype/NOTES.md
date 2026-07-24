@@ -285,3 +285,32 @@ This is evidence for two conclusions:
 Alloy still adds an explanation of why the source predicate differs from the
 intent. fast-check provides stronger direct evidence about the TypeScript
 implementation.
+
+## Mutation-calibration result
+
+The stable merge contract detects seven of eight corrected-reducer mutants:
+
+```text
+detected  duplicate sources
+detected  target included as source
+detected  active source
+detected  missing tombstone
+detected  missing lineage
+detected  missing content
+detected  missing vote movement
+survived  unrelated timer change
+```
+
+The survivor is informative. The contract states intended writes but not a
+frame condition. A valid merge can change `timerEndAt` without violating any
+current postcondition.
+
+The next semantic transition representation must include both:
+
+```text
+write set       fields allowed to change
+frame condition fields that must remain equal
+```
+
+Mutation testing is therefore not another correctness oracle. It measures the
+leverage and omissions of the declared oracle.

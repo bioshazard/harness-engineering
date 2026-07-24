@@ -111,3 +111,15 @@ bun incubator/software-factories-fail/prototype/coffee-fast-check-witness.ts
 This probe does not translate the reducer to Alloy. It generates valid event
 traces and executes Coffee's real materializer. It reports the same
 `deletedAt=0` witness and passes against the corrected in-memory control.
+
+## Mutation calibration
+
+Run the fixed contract against corrected in-memory reducer mutants:
+
+```bash
+bun incubator/software-factories-fail/prototype/coffee-mutation-calibration.ts
+```
+
+The calibration detects seven enablement and intended-write mutations. An
+unrelated timer mutation survives because the current contract has no frame
+condition for unrelated board state.
