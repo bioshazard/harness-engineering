@@ -3,3 +3,4 @@
 .goal-systems/
 node_modules/
 .crust/
+tmp/
