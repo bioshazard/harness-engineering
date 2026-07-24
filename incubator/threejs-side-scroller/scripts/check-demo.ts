@@ -1,5 +1,4 @@
 import { validateArtifactSpec } from "../lib/artifact";
-import { evaluateArtifact } from "../lib/game-engine";
 import { forgeWithPi } from "../lib/forge-worker";
 import { listArtifacts, saveArtifact } from "../lib/store";
 
@@ -14,15 +13,13 @@ if (artifacts.length === 0) {
   for (const prompt of prompts) {
     const proposal = await forgeWithPi(prompt);
     const spec = validateArtifactSpec(proposal.spec);
-    const verdict = evaluateArtifact(spec);
-    if (!verdict.accepted) throw new Error(`probe rejected: ${spec.name}`);
     artifacts.push(
       await saveArtifact({ prompt, model: proposal.model, spec }),
     );
   }
 }
 if (artifacts.length !== 3) {
-  throw new Error(`probe requires exactly three artifacts; found ${artifacts.length}`);
+  throw new Error(`demo check needs three objects; found ${artifacts.length}`);
 }
 
 const signatures = artifacts.map((artifact) =>
@@ -42,10 +39,10 @@ const signatures = artifacts.map((artifact) =>
     .join("+"),
 );
 if (new Set(signatures).size !== artifacts.length) {
-  throw new Error(`probe mechanics were not distinct: ${signatures.join(", ")}`);
+  throw new Error(`objects were not different: ${signatures.join(", ")}`);
 }
 if (!signatures.some((signature) => signature.includes("translate"))) {
-  throw new Error("probe produced nothing outside v1 support/propel");
+  throw new Error("Pi made no moving object");
 }
 
 process.stdout.write(
@@ -54,7 +51,7 @@ process.stdout.write(
       id: artifact.id,
       name: artifact.spec.name,
       mechanic: signatures[index],
-      admission: `${artifact.receipt.admission.passedTrials}/${artifact.receipt.admission.trials.length}`,
+      playtest: `${artifact.receipt.playtest.passedRuns}/${artifact.receipt.playtest.runs.length}`,
     })),
     null,
     2,

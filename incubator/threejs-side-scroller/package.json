@@ -5,7 +5,7 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
-    "probe": "bun run scripts/probe-generativity.ts",
+    "check-demo": "bun run scripts/check-demo.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

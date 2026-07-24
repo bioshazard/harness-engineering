@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { validateArtifactSpec, type ArtifactSpec } from "../lib/artifact";
-import { evaluateArtifact } from "../lib/game-engine";
+import { runPlaytest } from "../lib/game-engine";
 
 export const bridgeProposal: ArtifactSpec = {
   name: "Signal Bridge",
@@ -73,21 +73,20 @@ const ferryProposal: ArtifactSpec = {
   },
 };
 
-describe("mechanic graph boundary", () => {
-  test("accepts a bounded start-to-surface graph", () => {
+describe("object playtest", () => {
+  test("accepts a start signal linked to a surface", () => {
     expect(validateArtifactSpec(bridgeProposal)).toEqual(bridgeProposal);
   });
 
-  test("admits a graph only after a playable-envelope simulation", () => {
-    const verdict = evaluateArtifact(validateArtifactSpec(bridgeProposal));
+  test("runs six ordinary attempts", () => {
+    const result = runPlaytest(validateArtifactSpec(bridgeProposal));
 
-    expect(verdict.accepted).toBe(true);
-    expect(verdict.structural).toBe("verified");
-    expect(verdict.trials).toHaveLength(6);
-    expect(verdict.passedTrials).toBeGreaterThanOrEqual(verdict.requiredTrials);
+    expect(result.clearsGap).toBe(true);
+    expect(result.runs).toHaveLength(6);
+    expect(result.passedRuns).toBeGreaterThanOrEqual(result.requiredRuns);
   });
 
-  test("admits three distinct mechanics, including motion unavailable in v1", () => {
+  test("supports a surface, a push, and a moving surface", () => {
     const proposals = [bridgeProposal, launcherProposal, ferryProposal];
     const kinds = proposals.map((proposal) =>
       validateArtifactSpec(proposal).graph.nodes.at(-1)?.kind,
@@ -96,12 +95,12 @@ describe("mechanic graph boundary", () => {
     expect(kinds).toEqual(["surface", "impulse", "translate"]);
     expect(
       proposals.map((proposal) =>
-        evaluateArtifact(validateArtifactSpec(proposal)).accepted,
+        runPlaytest(validateArtifactSpec(proposal)).clearsGap,
       ),
     ).toEqual([true, true, true]);
   });
 
-  test("rejects a structurally valid graph that misses most trials", () => {
+  test("reports a safe object that usually misses the gap", () => {
     const shortCrossing = {
       ...bridgeProposal,
       graph: {
@@ -121,7 +120,7 @@ describe("mechanic graph boundary", () => {
     } as const;
 
     expect(
-      evaluateArtifact(validateArtifactSpec(shortCrossing)).accepted,
+      runPlaytest(validateArtifactSpec(shortCrossing)).clearsGap,
     ).toBe(false);
   });
 });

@@ -206,12 +206,17 @@ kbd {
   line-height: 1.35;
 }
 
-.artifact-card code {
-  margin-top: 5px;
-  color: #ffd36a;
+.playtest {
+  margin: 7px 0 0;
   font-size: 0.7rem;
-  line-height: 1.35;
-  white-space: normal;
+}
+
+.playtest.pass {
+  color: #78f0c3;
+}
+
+.playtest.fail {
+  color: #ff9f6b;
 }
 
 .evidence {

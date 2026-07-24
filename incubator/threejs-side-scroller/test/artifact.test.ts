@@ -29,12 +29,12 @@ const validArtifact: ArtifactSpec = {
   ],
 };
 
-describe("artifact harness grammar", () => {
-  test("accepts a bounded acyclic graph", () => {
+describe("safe object input", () => {
+  test("accepts a safe object", () => {
     expect(validateArtifactSpec(validArtifact)).toEqual(validArtifact);
   });
 
-  test("rejects capabilities outside the node grammar", () => {
+  test("rejects an unknown behavior type", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,
@@ -48,7 +48,7 @@ describe("artifact harness grammar", () => {
     ).toThrow("kind is invalid");
   });
 
-  test("rejects cyclic logic", () => {
+  test("rejects a behavior loop", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,
@@ -71,7 +71,7 @@ describe("artifact harness grammar", () => {
     ).toThrow("acyclic");
   });
 
-  test("rejects actuator chaining", () => {
+  test("rejects an output that drives another output", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,
@@ -103,7 +103,7 @@ describe("artifact harness grammar", () => {
     ).toThrow("unknown fields");
   });
 
-  test("rejects geometry outside engine budgets", () => {
+  test("rejects shapes above the size limit", () => {
     expect(() =>
       validateArtifactSpec({
         ...validArtifact,

@@ -35,14 +35,14 @@ const delayedBridge: ArtifactSpec = {
   ],
 };
 
-describe("trusted mechanic compiler", () => {
-  test("compiles only declared graph nodes", () => {
+describe("safe object runner", () => {
+  test("uses only the behavior that Pi declared", () => {
     expect(compileMechanicGraph(delayedBridge)).toEqual(
       delayedBridge.graph.nodes,
     );
   });
 
-  test("resolves contact and delay before activating an actuator", () => {
+  test("waits for contact and delay before it adds a surface", () => {
     const runtime = createMechanicRuntime(delayedBridge);
 
     expect(stepMechanic(runtime, 0, { x: 6.5, y: -2 }).platforms).toEqual([]);
@@ -60,7 +60,7 @@ describe("trusted mechanic compiler", () => {
     ]);
   });
 
-  test("keeps a translating surface absent until its input fires", () => {
+  test("does not add a moving surface before its input starts", () => {
     const moving = {
       ...delayedBridge,
       graph: {

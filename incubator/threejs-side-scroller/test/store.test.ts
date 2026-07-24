@@ -12,11 +12,11 @@ afterAll(async () => {
   await rm(dataRoot, { recursive: true, force: true });
 });
 
-describe("artifact store", () => {
-  test("saved evidence can be listed for replay", async () => {
+describe("saved objects", () => {
+  test("lists a saved object for another run", async () => {
     const spec: ArtifactSpec = {
       name: "Replay Bridge",
-      description: "A bridge retained as durable evidence.",
+      description: "A bridge saved for another run.",
       graph: {
         nodes: [
           { id: "begin", kind: "start" },
@@ -50,7 +50,48 @@ describe("artifact store", () => {
     const replayable = await listArtifacts();
 
     expect(saved.receipt.specHash).toHaveLength(64);
-    expect(saved.receipt.admission.accepted).toBe(true);
+    expect(saved.receipt.playtest.clearsGap).toBe(true);
     expect(replayable).toEqual([saved]);
+  });
+
+  test("safe objects remain replayable when they do not cross the gap", async () => {
+    const spec: ArtifactSpec = {
+      name: "Tiny Plank",
+      description: "A safe plank that is much too short.",
+      graph: {
+        nodes: [
+          { id: "begin", kind: "start" },
+          {
+            id: "plank",
+            kind: "surface",
+            input: "begin",
+            x: 9,
+            y: -2.55,
+            width: 1,
+            height: 0.4,
+          },
+        ],
+      },
+      parts: [
+        {
+          primitive: "box",
+          position: [0, 0, 0],
+          scale: [1, 0.3, 2],
+          rotation: [0, 0, 0],
+          color: "#ff6b9f",
+        },
+      ],
+    };
+
+    const saved = await saveArtifact({
+      prompt: "make a useless little plank",
+      model: "test/model",
+      spec,
+    });
+
+    expect(saved.receipt.playtest.clearsGap).toBe(false);
+    expect((await listArtifacts()).some((artifact) => artifact.id === saved.id)).toBe(
+      true,
+    );
   });
 });

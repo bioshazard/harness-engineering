@@ -136,19 +136,18 @@ export type MechanicNode = Static<typeof MechanicNodeSchema>;
 export type MechanicGraph = Static<typeof MechanicGraphSchema>;
 export type ArtifactSpec = Static<typeof ArtifactSpecSchema>;
 
-export type AdmissionTrial = {
+export type PlaytestRun = {
   id: string;
   approachSpeed: number;
   startDelay: number;
   completed: boolean;
 };
 
-export type AdmissionVerdict = {
-  accepted: boolean;
-  structural: "verified";
-  passedTrials: number;
-  requiredTrials: number;
-  trials: AdmissionTrial[];
+export type PlaytestResult = {
+  clearsGap: boolean;
+  passedRuns: number;
+  requiredRuns: number;
+  runs: PlaytestRun[];
 };
 
 export type ForgedArtifact = {
@@ -159,7 +158,7 @@ export type ForgedArtifact = {
   receipt: {
     createdAt: string;
     specHash: string;
-    admission: AdmissionVerdict;
+    playtest: PlaytestResult;
   };
 };
 

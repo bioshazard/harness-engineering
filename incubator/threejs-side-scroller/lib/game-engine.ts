@@ -1,9 +1,9 @@
 import {
   validateArtifactSpec,
-  type AdmissionTrial,
-  type AdmissionVerdict,
   type ArtifactSpec,
   type MechanicNode,
+  type PlaytestResult,
+  type PlaytestRun,
 } from "./artifact";
 
 export const WORLD_END = 46;
@@ -167,7 +167,7 @@ const TRIALS: SimulationTrial[] = [
   { id: "careful-late", approachSpeed: 4.4, startDelay: 0.3, jumpX: 6.8 },
 ];
 
-function runTrial(spec: ArtifactSpec, trial: SimulationTrial): AdmissionTrial {
+function runTrial(spec: ArtifactSpec, trial: SimulationTrial): PlaytestRun {
   const runtime = createMechanicRuntime(spec);
   let x = 5.2;
   let y = FLOOR_Y + PLAYER_SIZE / 2;
@@ -265,20 +265,15 @@ function runTrial(spec: ArtifactSpec, trial: SimulationTrial): AdmissionTrial {
   };
 }
 
-export function evaluateArtifact(input: unknown): AdmissionVerdict {
+export function runPlaytest(input: unknown): PlaytestResult {
   const spec = validateArtifactSpec(input);
-  const trials = TRIALS.map((trial) => runTrial(spec, trial));
-  const passedTrials = trials.filter((trial) => trial.completed).length;
-  const requiredTrials = 4;
+  const runs = TRIALS.map((trial) => runTrial(spec, trial));
+  const passedRuns = runs.filter((run) => run.completed).length;
+  const requiredRuns = 4;
   return {
-    accepted: passedTrials >= requiredTrials,
-    structural: "verified",
-    passedTrials,
-    requiredTrials,
-    trials,
+    clearsGap: passedRuns >= requiredRuns,
+    passedRuns,
+    requiredRuns,
+    runs,
   };
-}
-
-export function artifactCanClearGap(input: unknown): boolean {
-  return evaluateArtifact(input).accepted;
 }

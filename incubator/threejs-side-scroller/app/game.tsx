@@ -42,7 +42,7 @@ export default function Game() {
   const resetRef = useRef<() => void>(() => {});
   const [distance, setDistance] = useState(0);
   const [won, setWon] = useState(false);
-  const [prompt, setPrompt] = useState("a bridge with questionable engineering");
+  const [prompt, setPrompt] = useState("a ladder made of soup");
   const [artifact, setArtifact] = useState<ForgedArtifact>();
   const [artifacts, setArtifacts] = useState<ForgedArtifact[]>([]);
   const [forgeState, setForgeState] = useState<"idle" | "forging" | "failed">("idle");
@@ -469,7 +469,7 @@ export default function Game() {
         error?: string;
       };
       if (!response.ok || !payload.artifact) {
-        throw new Error(payload.error ?? "The forge returned no artifact.");
+        throw new Error(payload.error ?? "Pi made nothing. Try another idea.");
       }
       const forged = payload.artifact;
       setArtifact(forged);
@@ -479,7 +479,7 @@ export default function Game() {
       ]);
       setForgeState("idle");
     } catch (error) {
-      setForgeError(error instanceof Error ? error.message : "The forge failed.");
+      setForgeError(error instanceof Error ? error.message : "Pi made nothing.");
       setForgeState("failed");
     }
   }
@@ -488,7 +488,7 @@ export default function Game() {
     <main className="game">
       <div ref={mountRef} aria-label="Three-dimensional side-scrolling game" />
       <div className="hud">
-        <div className="brand">Cube Run</div>
+        <div className="brand">SlopNauts</div>
         <div className="status">
           Progress
           <strong>{distance}%</strong>
@@ -503,10 +503,10 @@ export default function Game() {
       </div>
       <form className="forge" onSubmit={forge}>
         <div className="forge-heading">
-          <span>Pi artifact forge</span>
-          <small>1 tool · 0 filesystem access</small>
+          <span>Ask Pi for a bad idea</span>
+          <small>Pi builds it live</small>
         </div>
-        <label htmlFor="artifact-prompt">What gets you across?</label>
+        <label htmlFor="artifact-prompt">What should Pi make?</label>
         <div className="forge-input">
           <input
             id="artifact-prompt"
@@ -516,25 +516,33 @@ export default function Game() {
             disabled={forgeState === "forging"}
           />
           <button disabled={forgeState === "forging"}>
-            {forgeState === "forging" ? "Imagining…" : "Forge"}
+            {forgeState === "forging" ? "Pi is thinking…" : "Make it"}
           </button>
         </div>
         {artifact && (
           <div className="artifact-card">
             <strong>{artifact.spec.name}</strong>
             <span>{artifact.spec.description}</span>
-            <code>
-              {artifact.spec.graph.nodes.map((node) => node.kind).join(" → ")}
-            </code>
+            <p
+              className={`playtest ${
+                artifact.receipt.playtest.clearsGap ? "pass" : "fail"
+              }`}
+            >
+              {artifact.receipt.playtest.clearsGap
+                ? "The test cube crossed the gap."
+                : "The test cube did not cross the gap."}{" "}
+              ({artifact.receipt.playtest.passedRuns}/
+              {artifact.receipt.playtest.runs.length} runs)
+            </p>
             <details className="evidence">
-              <summary>Inspect evidence</summary>
+              <summary>Technical details</summary>
               <dl>
                 <div>
                   <dt>Model</dt>
                   <dd>{artifact.model}</dd>
                 </div>
                 <div>
-                  <dt>Receipt</dt>
+                  <dt>Object ID</dt>
                   <dd>{artifact.id}</dd>
                 </div>
                 <div>
@@ -542,10 +550,10 @@ export default function Game() {
                   <dd>{artifact.receipt.createdAt}</dd>
                 </div>
                 <div>
-                  <dt>Admission</dt>
+                  <dt>Playtest</dt>
                   <dd>
-                    {artifact.receipt.admission.passedTrials}/
-                    {artifact.receipt.admission.trials.length} trials
+                    {artifact.receipt.playtest.passedRuns}/
+                    {artifact.receipt.playtest.runs.length} runs crossed the gap
                   </dd>
                 </div>
               </dl>
@@ -556,7 +564,7 @@ export default function Game() {
         )}
         {artifacts.length > 0 && (
           <div className="replay">
-            <span>Replay saved evidence</span>
+            <span>Old objects</span>
             <div>
               {artifacts.map((candidate) => (
                 <button
@@ -579,12 +587,12 @@ export default function Game() {
       </form>
       {won && (
         <div className="win" role="dialog" aria-modal="true">
-          <h1>Clear!</h1>
-          <p>The little cube made it through.</p>
+          <h1>You made it.</h1>
+          <p>Pi may or may not deserve credit.</p>
           <small className={`completion ${completionEvidence}`}>
-            {completionEvidence === "recorded" && "Completion receipt recorded"}
-            {completionEvidence === "recording" && "Recording completion…"}
-            {completionEvidence === "failed" && "Completion receipt failed"}
+            {completionEvidence === "recorded" && "Run saved"}
+            {completionEvidence === "recording" && "Saving run…"}
+            {completionEvidence === "failed" && "Run not saved"}
           </small>
           <button onClick={() => resetRef.current()}>Run again</button>
         </div>

@@ -1,7 +1,6 @@
 import { validateArtifactSpec } from "../../../lib/artifact";
 import { forgeInHarnessProcess } from "../../../lib/forge-process";
 import { saveArtifact } from "../../../lib/store";
-import { evaluateArtifact } from "../../../lib/game-engine";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,9 +21,6 @@ export async function POST(request: Request) {
 
     const proposal = await forgeInHarnessProcess(prompt);
     const spec = validateArtifactSpec(proposal.spec);
-    if (!evaluateArtifact(spec).accepted) {
-      throw new Error("Pi submitted an artifact outside the playable envelope");
-    }
     const artifact = await saveArtifact({
       prompt,
       model: proposal.model,
@@ -32,9 +28,9 @@ export async function POST(request: Request) {
     });
     return Response.json({ artifact });
   } catch (error) {
-    console.error("artifact forge failed", error);
+    console.error("Pi object build failed", error);
     return Response.json(
-      { error: "Pi could not forge an artifact. Try a different description." },
+      { error: "Pi could not make an object. Try a different description." },
       { status: 500 },
     );
   }

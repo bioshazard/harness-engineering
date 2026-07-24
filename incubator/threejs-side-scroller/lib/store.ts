@@ -7,7 +7,7 @@ import {
   type ArtifactSpec,
   type ForgedArtifact,
 } from "./artifact";
-import { evaluateArtifact } from "./game-engine";
+import { runPlaytest } from "./game-engine";
 
 let database: Database | undefined;
 
@@ -46,10 +46,7 @@ export async function saveArtifact(input: {
   spec: ArtifactSpec;
 }): Promise<ForgedArtifact> {
   const spec = validateArtifactSpec(input.spec);
-  const admission = evaluateArtifact(spec);
-  if (!admission.accepted) {
-    throw new Error("artifact failed playable-envelope admission");
-  }
+  const playtest = runPlaytest(spec);
   const canonical = JSON.stringify(spec);
   const specHash = createHash("sha256").update(canonical).digest("hex");
   const id = createHash("sha256")
@@ -76,7 +73,7 @@ export async function saveArtifact(input: {
         model: input.model,
         createdAt,
         specHash,
-        admission,
+        playtest,
       }, null, 2)}\n`,
     ),
   ]);
@@ -86,7 +83,7 @@ export async function saveArtifact(input: {
     prompt: input.prompt,
     model: input.model,
     spec,
-    receipt: { createdAt, specHash, admission },
+    receipt: { createdAt, specHash, playtest },
   };
 }
 
@@ -122,7 +119,7 @@ export async function listArtifacts(limit = 8): Promise<ForgedArtifact[]> {
         receipt: {
           createdAt: row.created_at,
           specHash: createHash("sha256").update(canonical).digest("hex"),
-          admission: evaluateArtifact(spec),
+          playtest: runPlaytest(spec),
         },
       }];
     } catch {
