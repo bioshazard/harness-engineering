@@ -164,6 +164,37 @@ Each member of `changed` is a behavior witness.
 Complete semantic comparison is not possible for arbitrary programs. A small
 abstract model can still give useful deterministic evidence.
 
+## Bounded state generation
+
+A transition read set identifies relevant state. It does not identify the
+useful finite values for that state.
+
+For each read, declare:
+
+```text
+identity
+state path
+finite abstract values
+default value
+```
+
+For example:
+
+```text
+read: card.deletedAt
+values: absent, zero, positive
+default: absent
+```
+
+The generator forms the Cartesian product of these dimensions. Executable
+preconditions divide the result into valid and invalid transitions.
+
+For a valid transition, check each postcondition. For an invalid transition,
+check that authoritative state does not change.
+
+The generator must also test state reachability. A raw type combination can
+describe a state that no valid event sequence can produce.
+
 ## TypeScript implementation
 
 Use TypeScript for the first probe.
@@ -189,3 +220,54 @@ Generate multiple views from one theory graph:
 
 Do not put the complete graph in one diagram.
 
+## Use existing semantic machinery
+
+The theory does not require one custom graph engine.
+
+- A typed graph records modules, interfaces, ownership, reads, writes, and
+  provenance.
+- Alloy represents bounded structured state, predicates, and counterexamples.
+- The real implementation confirms that a model witness survives translation.
+
+The graph explains where a transition belongs. Alloy explains when predicates
+disagree. Concrete replay explains whether the disagreement exists in the
+program.
+
+The Coffee Alloy probe keeps the human input small. The human declares that a
+live card has no deletion timestamp. The TypeScript AST extracts an optional
+numeric field and a bare truthiness guard. Alloy then finds `deletedAt = 0`
+without a hand-written zero dimension.
+
+## Assurance adapters
+
+Do not require one engine to verify every artifact.
+
+```text
+fast-check  executes generated cases against TypeScript
+Alloy       searches bounded relational structures
+TLA+        searches temporal orderings
+mutation    measures omissions in declared constraints
+```
+
+Each adapter emits a review claim:
+
+```text
+statement, scope, status, witness, evidence, assumptions, unmodeled
+```
+
+The human projection joins these claims to transition ownership and source
+provenance. It must preserve `violated`, `supported`, and `unknown` as distinct
+states.
+
+No adapter result implies general implementation correctness:
+
+```text
+property test  sampled executions
+Alloy          finite relational scope
+TLA+           abstract temporal model
+mutation       adequacy against selected faults
+replay         one concrete correspondence witness
+```
+
+The formal review artifact is useful only when these limits remain inspectable.
+Its final value must be tested with human reviewers.

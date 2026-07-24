@@ -97,12 +97,14 @@ function printBatch(scenarios: ScenarioResult[]) {
   }
   const smallest = failures
     .slice()
-    .sort((left, right) => format(left.scenario).length - format(right.scenario).length)[0]
+    .sort((left, right) =>
+      format(left.scenario.witness ?? left.scenario).length
+      - format(right.scenario.witness ?? right.scenario).length)[0]
   console.log('## Smallest failing witness')
   console.log()
   console.log(`${smallest.scenario.id}: ${smallest.check.id}`)
   console.log()
-  console.log(format({
+  console.log(format(smallest.scenario.witness ?? {
     before: smallest.scenario.before,
     event: smallest.scenario.event,
     after: smallest.scenario.after,
@@ -117,7 +119,7 @@ async function runInteractive(scenarios: ScenarioResult[]) {
     console.clear()
     renderScenario(scenarios[selected])
     console.log()
-    console.log('[1] happy merge  [2] stale update  [3] invalid merges  [4] concurrent merge  [q] quit')
+    console.log('[1] happy  [2] stale  [3] invalid  [4] concurrent  [5] generated space  [q] quit')
     const answer = (await input.question('> ')).trim().toLowerCase()
     if (answer === 'q') break
     const next = Number(answer) - 1
@@ -134,4 +136,3 @@ try {
 } finally {
   await candidate.cleanup()
 }
-

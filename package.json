@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "24.0.15",
+    "fast-check": "^4.9.0",
     "typescript": "5.8.3"
   },
   "engines": {
