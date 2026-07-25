@@ -8,13 +8,20 @@ import {
   addTodo,
   completeTodo,
   listTodos,
+  renameTodo,
   type CompleteResult,
+  type RenameResult,
   type TodoState,
 } from "./src/domain.ts";
 import { runCli } from "./src/cli-app.ts";
 import { TodoStore } from "./src/todo-store.ts";
 
 type CompleteCandidate = (state: TodoState, id: number) => CompleteResult;
+type RenameCandidate = (
+  state: TodoState,
+  id: number,
+  input: string,
+) => RenameResult;
 type UnboundEvidence = Omit<Evidence, "contractHash" | "producerHash">;
 
 function clone<T>(value: T): T {
@@ -139,6 +146,42 @@ export function checkComplete(
   );
 }
 
+export function checkRename(
+  candidate: RenameCandidate = renameTodo,
+): UnboundEvidence {
+  for (const state of boundedStates()) {
+    const targets = [...state.todos.map((todo) => todo.id), state.nextId + 10];
+    for (const id of targets) {
+      const before = clone(state);
+      const result = candidate(state, id, " renamed task ");
+      const target = before.todos.find((todo) => todo.id === id);
+      const expected = target
+        ? {
+            state: {
+              nextId: before.nextId,
+              todos: before.todos.map((todo) =>
+                todo.id === id ? { ...todo, text: "renamed task" } : todo,
+              ),
+            },
+            found: true,
+            changed: true,
+          }
+        : { state: before, found: false, changed: false };
+      if (JSON.stringify(result) !== JSON.stringify(expected)) {
+        return violated(
+          "finite-rename",
+          "Rename changed identity, completion, or an unrelated todo.",
+          { before, id, expected, actual: result },
+        );
+      }
+    }
+  }
+  return supported(
+    "finite-rename",
+    "Rename matches the contract for all 49 bounded state-target pairs.",
+  );
+}
+
 async function withStatePath<T>(
   callback: (path: string) => Promise<T>,
 ): Promise<T> {
@@ -234,6 +277,42 @@ export async function checkCliComplete(): Promise<UnboundEvidence> {
   });
 }
 
+export async function checkCliRename(): Promise<UnboundEvidence> {
+  return withStatePath(async (statePath) => {
+    const store = new TodoStore(statePath);
+    const state: TodoState = {
+      nextId: 3,
+      todos: [
+        { id: 1, text: "first", completed: true },
+        { id: 2, text: "second", completed: false },
+      ],
+    };
+    await store.save(state);
+    const output: string[] = [];
+    const exitCode = await runCli(["rename", "1", "renamed", "first"], {
+      statePath,
+      stdout: (line) => output.push(line),
+    });
+    const after = await store.load();
+    return exitCode === 0 &&
+      output.join("\n") === "Renamed 1: renamed first" &&
+      after.todos[0]?.id === 1 &&
+      after.todos[0]?.completed === true &&
+      after.todos[0]?.text === "renamed first" &&
+      JSON.stringify(after.todos[1]) === JSON.stringify(state.todos[1])
+      ? supported(
+          "cli-rename",
+          "Rename persists text while preserving identity, status, and sibling.",
+        )
+      : violated("cli-rename", "Persistent rename behavior failed.", {
+          exitCode,
+          output,
+          before: state,
+          after,
+        });
+  });
+}
+
 export async function checkEffectBoundary(
   root: string,
 ): Promise<UnboundEvidence> {
@@ -291,12 +370,15 @@ export async function collectEvidence(
     ["implementation.add", [checkAdd()]],
     ["implementation.list", [checkList()]],
     ["implementation.complete", [checkComplete()]],
+    ["implementation.rename", [checkRename()]],
     ["operation.add", [await checkCliAdd()]],
     ["operation.list", [await checkCliList()]],
     ["operation.complete", [await checkCliComplete()]],
+    ["operation.rename", [await checkCliRename()]],
     ["module.add-flow", [effectBoundary]],
     ["module.list-flow", [effectBoundary]],
     ["module.complete-flow", [effectBoundary]],
+    ["module.rename-flow", [effectBoundary]],
   ]);
   for (const capsule of capsules.filter((item) => item.kind === "code")) {
     unbound.set(capsule.id, [await sourceEvidence(root, capsule)]);

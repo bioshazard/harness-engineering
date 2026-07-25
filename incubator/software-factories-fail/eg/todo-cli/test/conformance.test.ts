@@ -6,10 +6,11 @@ import {
   checkAdd,
   checkComplete,
   checkList,
+  checkRename,
   collectEvidence,
 } from "../conformance.ts";
 import { hierarchy } from "../hierarchy.ts";
-import { completeEveryTodo } from "../mutant.ts";
+import { completeEveryTodo, renameWithNewIdentity } from "../mutant.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -18,10 +19,17 @@ describe("bounded semantic contracts", () => {
     expect(checkAdd().status).toBe("supported");
     expect(checkList().status).toBe("supported");
     expect(checkComplete().status).toBe("supported");
+    expect(checkRename().status).toBe("supported");
   });
 
   test("the complete-all mutant is rejected", () => {
     const result = checkComplete(completeEveryTodo);
+    expect(result.status).toBe("violated");
+    expect(result.details).toMatchObject({ id: 1 });
+  });
+
+  test("the rename-with-new-identity mutant is rejected", () => {
+    const result = checkRename(renameWithNewIdentity);
     expect(result.status).toBe("violated");
     expect(result.details).toMatchObject({ id: 1 });
   });
