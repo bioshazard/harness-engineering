@@ -243,6 +243,9 @@ See the [official ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/AS
 
 ## Current probe
 
+[Executable Product Stack](./executable-product-stack.md) is the canonical
+model for hierarchy, obligations, tool evidence, receipts, humans, and agents.
+
 [Theory Graphs](./formalization.md) defines a small formal model.
 
 [Change Translation](./change-translation.md) defines the human work that
