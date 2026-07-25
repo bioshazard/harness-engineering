@@ -1,0 +1,372 @@
+{
+  "rootReceiptHash": "d4a6b16ec83dd3db1098099e4526c60f7c625a9495b3258c482a32194714cb55",
+  "receipts": [
+    {
+      "capsuleId": "product.todo-cli",
+      "kind": "product",
+      "status": "supported",
+      "contractHash": "ef3378eb969db23fdc5714c15f64938a858d1510b089794adde69669c259f2cb",
+      "childReceiptHashes": [
+        "ac6dc5223aab52f185ad842e0bc186bc523d25eb16016c563026ccb3b6d6f2d7"
+      ],
+      "evidence": [],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "d4a6b16ec83dd3db1098099e4526c60f7c625a9495b3258c482a32194714cb55"
+    },
+    {
+      "capsuleId": "capability.manage-todos",
+      "kind": "capability",
+      "status": "supported",
+      "contractHash": "8a47d4c830ca3aec8c53796b44eaf27e355bbe05453a4ada3d5f598a10f8a8fc",
+      "childReceiptHashes": [
+        "73416bf0236cef3c7fd6d8caacad52ac4e7be9b19aaac505b39e55fc5aca5abc",
+        "bfbecaceaef5470f6bce9e1bdc2029a55e6d37e1ca760680996987e86b21739a",
+        "281f039f7703d39ddbe79779b5dd62341ac99e7ca364052980dd9a5c58ccd0bb"
+      ],
+      "evidence": [],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "ac6dc5223aab52f185ad842e0bc186bc523d25eb16016c563026ccb3b6d6f2d7"
+    },
+    {
+      "capsuleId": "operation.add",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "4e820fbb678e7b2dafa43f393976c881c825fe1d0c71cd01e971f09fe60650bd",
+      "childReceiptHashes": [
+        "13d639a353800f01005672c8879c696b739582b12f565130e1a320d95cb47d4f"
+      ],
+      "evidence": [
+        {
+          "id": "cli-add",
+          "status": "supported",
+          "summary": "Add persists one stable todo across invocations.",
+          "contractHash": "4e820fbb678e7b2dafa43f393976c881c825fe1d0c71cd01e971f09fe60650bd",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "73416bf0236cef3c7fd6d8caacad52ac4e7be9b19aaac505b39e55fc5aca5abc"
+    },
+    {
+      "capsuleId": "module.add-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "ac4e29f4eeb539c6edafea4279bef949f1dd98bdb0e8f61bdeb451ccfed71561",
+      "childReceiptHashes": [
+        "4281bea57ef1865cffac20f8fb87443b74af62d052a1c91db7b15d4c06dcf6f0"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "contractHash": "ac4e29f4eeb539c6edafea4279bef949f1dd98bdb0e8f61bdeb451ccfed71561",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "13d639a353800f01005672c8879c696b739582b12f565130e1a320d95cb47d4f"
+    },
+    {
+      "capsuleId": "implementation.add",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "2a376937693614ad1979ca3295ce6cc09d08c36d6893a15cbf1f065e356f4351",
+      "childReceiptHashes": [
+        "e3643a4fbfc9e0acca6b09ad9a0b6efb4b3120f1acbbc72a11ce182a43b6fc74"
+      ],
+      "evidence": [
+        {
+          "id": "finite-add",
+          "status": "supported",
+          "summary": "Add preserves every prior todo in all 15 bounded states.",
+          "contractHash": "2a376937693614ad1979ca3295ce6cc09d08c36d6893a15cbf1f065e356f4351",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States outside the declared finite conformance model."
+      ],
+      "receiptHash": "4281bea57ef1865cffac20f8fb87443b74af62d052a1c91db7b15d4c06dcf6f0"
+    },
+    {
+      "capsuleId": "code.add",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "68814bc9c1f4686232cc814c210084dca8efae479f6172b09b1418d06d9df7fa",
+      "childReceiptHashes": [],
+      "evidence": [
+        {
+          "id": "source-code.add",
+          "status": "supported",
+          "summary": "4 source files bound by SHA-256.",
+          "details": {
+            "src/domain.ts": "4a5336da92413a1f11087c79f64bb96c042a09314e80e68ceed683fe09820c93",
+            "src/todo-store.ts": "2965de019abfddb62de31dca21aa58f1de5ad8516d191424940e539c4388749a",
+            "src/cli-app.ts": "733d2509cd50769e081410d8ff1d8e1c62dc92e873c4a37b250b1eb5d5be2faf",
+            "src/cli.ts": "2134f991070f758c5d3fd173e13e8a622568f9653a348b19704ae017daab0e77"
+          },
+          "contractHash": "68814bc9c1f4686232cc814c210084dca8efae479f6172b09b1418d06d9df7fa",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [],
+      "unmodeled": [
+        "Toolchain binary provenance."
+      ],
+      "receiptHash": "e3643a4fbfc9e0acca6b09ad9a0b6efb4b3120f1acbbc72a11ce182a43b6fc74"
+    },
+    {
+      "capsuleId": "operation.list",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "47c75a275015dc1d142ce13da9ba509e70c3cfab403e0a1ba1ec197ba79b137c",
+      "childReceiptHashes": [
+        "4d7449d850dfc64482c5c27a399fa6c6a51231c6842afcf0d2fe3447bbf8d587"
+      ],
+      "evidence": [
+        {
+          "id": "cli-list",
+          "status": "supported",
+          "summary": "List renders identity and status without writes.",
+          "contractHash": "47c75a275015dc1d142ce13da9ba509e70c3cfab403e0a1ba1ec197ba79b137c",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "281f039f7703d39ddbe79779b5dd62341ac99e7ca364052980dd9a5c58ccd0bb"
+    },
+    {
+      "capsuleId": "module.list-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "609474e6e94a90e8d17b87a184d567bf7f65710ca08c01ca4ffa3da64335c12f",
+      "childReceiptHashes": [
+        "db95dfb34a9541b72f5661421e91c159943c90b88da2859e67286bcbe0b637a2"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "contractHash": "609474e6e94a90e8d17b87a184d567bf7f65710ca08c01ca4ffa3da64335c12f",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "4d7449d850dfc64482c5c27a399fa6c6a51231c6842afcf0d2fe3447bbf8d587"
+    },
+    {
+      "capsuleId": "implementation.list",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "72d90833e7a033b59a96734428524e6704d095ae0e500049f0d268e448ea2ba5",
+      "childReceiptHashes": [
+        "c1779b0925f43e3b60ca049fdc1a71ab3b425f6d9405e755971ea9b7ea54fd62"
+      ],
+      "evidence": [
+        {
+          "id": "finite-list",
+          "status": "supported",
+          "summary": "List observes without mutation in all 15 bounded states.",
+          "contractHash": "72d90833e7a033b59a96734428524e6704d095ae0e500049f0d268e448ea2ba5",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States outside the declared finite conformance model."
+      ],
+      "receiptHash": "db95dfb34a9541b72f5661421e91c159943c90b88da2859e67286bcbe0b637a2"
+    },
+    {
+      "capsuleId": "code.list",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "26c78f3dbdd1e48dd79e58e7aca430bf0dee550c36b57c2dec9355dd262476dc",
+      "childReceiptHashes": [],
+      "evidence": [
+        {
+          "id": "source-code.list",
+          "status": "supported",
+          "summary": "4 source files bound by SHA-256.",
+          "details": {
+            "src/domain.ts": "4a5336da92413a1f11087c79f64bb96c042a09314e80e68ceed683fe09820c93",
+            "src/todo-store.ts": "2965de019abfddb62de31dca21aa58f1de5ad8516d191424940e539c4388749a",
+            "src/cli-app.ts": "733d2509cd50769e081410d8ff1d8e1c62dc92e873c4a37b250b1eb5d5be2faf",
+            "src/cli.ts": "2134f991070f758c5d3fd173e13e8a622568f9653a348b19704ae017daab0e77"
+          },
+          "contractHash": "26c78f3dbdd1e48dd79e58e7aca430bf0dee550c36b57c2dec9355dd262476dc",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [],
+      "unmodeled": [
+        "Toolchain binary provenance."
+      ],
+      "receiptHash": "c1779b0925f43e3b60ca049fdc1a71ab3b425f6d9405e755971ea9b7ea54fd62"
+    },
+    {
+      "capsuleId": "operation.complete",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "f9706af49b90587a897da94e7f7396903eef70d63323189af14a4830f7253956",
+      "childReceiptHashes": [
+        "75e66bcc17f8f7d337229f933b2e425ee292130c86df1cda4800769f5e682c2a"
+      ],
+      "evidence": [
+        {
+          "id": "cli-complete",
+          "status": "supported",
+          "summary": "Complete persists the target and preserves its sibling.",
+          "contractHash": "f9706af49b90587a897da94e7f7396903eef70d63323189af14a4830f7253956",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "bfbecaceaef5470f6bce9e1bdc2029a55e6d37e1ca760680996987e86b21739a"
+    },
+    {
+      "capsuleId": "module.complete-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "963035de47285f4d121bc9992321ede242931fd8457f029c60dcf0ec65b5c324",
+      "childReceiptHashes": [
+        "a11588b2f9e88ecc9365cbeb1be9bb7e0c469840ea8e3b262ad0cc789f80529a"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "contractHash": "963035de47285f4d121bc9992321ede242931fd8457f029c60dcf0ec65b5c324",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "75e66bcc17f8f7d337229f933b2e425ee292130c86df1cda4800769f5e682c2a"
+    },
+    {
+      "capsuleId": "implementation.complete",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "b9f16fdd35775036fc72f927db3c500f3c7d84eb44a29105a9fd8ede0ab078b2",
+      "childReceiptHashes": [
+        "4a173c19fc0376ff7cfb05f33b17a1422de853b0d3a5eb3677cb596fb78ec862"
+      ],
+      "evidence": [
+        {
+          "id": "finite-complete",
+          "status": "supported",
+          "summary": "Complete matches the contract for all 49 bounded state-target pairs.",
+          "contractHash": "b9f16fdd35775036fc72f927db3c500f3c7d84eb44a29105a9fd8ede0ab078b2",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Editing, deletion, priorities, dates, and ordering promises.",
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States outside the declared finite conformance model."
+      ],
+      "receiptHash": "a11588b2f9e88ecc9365cbeb1be9bb7e0c469840ea8e3b262ad0cc789f80529a"
+    },
+    {
+      "capsuleId": "code.complete",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "1ddf28569a6f04b5ca841892bb1f664b59054a5aebd83096c39ee9f3ee9f0d48",
+      "childReceiptHashes": [],
+      "evidence": [
+        {
+          "id": "source-code.complete",
+          "status": "supported",
+          "summary": "4 source files bound by SHA-256.",
+          "details": {
+            "src/domain.ts": "4a5336da92413a1f11087c79f64bb96c042a09314e80e68ceed683fe09820c93",
+            "src/todo-store.ts": "2965de019abfddb62de31dca21aa58f1de5ad8516d191424940e539c4388749a",
+            "src/cli-app.ts": "733d2509cd50769e081410d8ff1d8e1c62dc92e873c4a37b250b1eb5d5be2faf",
+            "src/cli.ts": "2134f991070f758c5d3fd173e13e8a622568f9653a348b19704ae017daab0e77"
+          },
+          "contractHash": "1ddf28569a6f04b5ca841892bb1f664b59054a5aebd83096c39ee9f3ee9f0d48",
+          "producerHash": "65fe196811023b575657c3ccd7c4b9d632f5efd5124709f5ca75361ec8936dec"
+        }
+      ],
+      "assumptions": [],
+      "unmodeled": [
+        "Toolchain binary provenance."
+      ],
+      "receiptHash": "4a173c19fc0376ff7cfb05f33b17a1422de853b0d3a5eb3677cb596fb78ec862"
+    }
+  ]
+}
