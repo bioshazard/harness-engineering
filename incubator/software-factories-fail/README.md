@@ -245,6 +245,20 @@ See the [official ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/AS
 
 [Theory Graphs](./formalization.md) defines a small formal model.
 
+[Change Translation](./change-translation.md) defines the human work that
+selects a product mismatch, an operational claim, an owner, and a bounded
+change path.
+
+[Contract Capsules](./contract-capsules.md) defines compositional contracts,
+implementation freedom, and assurance levels.
+
+[Agent Implementation and Conformance](./implementation-conformance.md)
+defines how an independent checker can evaluate agent-written code without
+prescribing its private implementation.
+
+[Tool Projections](./tool-projections.md) places the existing formal, testing,
+policy, interface, structure, and runtime tools in the capsule model.
+
 The [Coffee theory-diff prototype](./prototype/) compares the Coffee baseline
 with an existing-card-merge candidate. It tests deterministic extraction before
 the incubator adds a general graph system.
