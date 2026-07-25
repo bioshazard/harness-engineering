@@ -18,8 +18,8 @@ required evidence, and exclusions.
 
 ## Product claim
 
-> A single local user can record tasks, inspect them across CLI invocations, and
-> mark exactly one selected task complete.
+> A single local user can record tasks, inspect them across CLI invocations,
+> correct task text, and mark exactly one selected task complete.
 
 Every task has a stable identity. An operation never changes an unrelated task.
 
@@ -27,6 +27,7 @@ Every task has a stable identity. An operation never changes an unrelated task.
 
 ```bash
 bun run todo -- add "buy milk"
+bun run todo -- rename 1 "buy oat milk"
 bun run todo -- list
 bun run todo -- done 1
 ```
@@ -52,7 +53,7 @@ bun run check
 3. checks that filesystem authority remains in `TodoStore`;
 4. binds code capsules to source hashes;
 5. composes receipts from code to the product claim; and
-6. confirms that the complete-all mutant is rejected.
+6. confirms that complete-all and rename-new-identity mutants are rejected.
 
 It writes the inspectable receipt bundle to
 [`receipts/latest.json`](./receipts/latest.json).
@@ -64,6 +65,10 @@ receipt hashes. Evidence for an earlier contract becomes `unknown`. Changing
 one contract invalidates its receipt and every ancestor. Unaffected sibling
 receipts remain stable. The tests demonstrate this with a correction to the
 complete operation.
+
+[`rename-progression.md`](./rename-progression.md) records one top-down change
+through every hierarchy level and reflects on the receipt over-invalidation it
+exposed.
 
 ## Boundary
 

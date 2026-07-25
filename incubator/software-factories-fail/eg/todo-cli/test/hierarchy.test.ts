@@ -5,7 +5,7 @@ import { hierarchy } from "../hierarchy.ts";
 test("every branch realizes the full hierarchy", () => {
   expect(() => validateHierarchy(hierarchy)).not.toThrow();
 
-  for (const operation of ["add", "list", "complete"]) {
+  for (const operation of ["add", "list", "complete", "rename"]) {
     const branch = [
       "product.todo-cli",
       "capability.manage-todos",

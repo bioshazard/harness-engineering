@@ -6,12 +6,12 @@ const sharedAssumptions = [
 ];
 
 const sharedExclusions = [
-  "Editing, deletion, priorities, dates, and ordering promises.",
+  "Deletion, priorities, dates, and ordering promises.",
   "Multiple users, synchronization, concurrency, and corruption recovery.",
 ];
 
 function operationBranch(
-  name: "add" | "list" | "complete",
+  name: "add" | "list" | "complete" | "rename",
   statement: string,
   guarantees: string[],
   evidence: string[],
@@ -95,7 +95,7 @@ export const hierarchy: Capsule[] = [
     id: "product.todo-cli",
     kind: "product",
     statement:
-      "A single local user can record tasks, inspect them across CLI invocations, and mark exactly one selected task complete.",
+      "A single local user can record tasks, inspect them across CLI invocations, correct task text, and mark exactly one selected task complete.",
     assumptions: sharedAssumptions,
     authority: ["Define the user-visible promise."],
     guarantees: [
@@ -114,12 +114,12 @@ export const hierarchy: Capsule[] = [
     parentId: "product.todo-cli",
     statement: "Manage one persistent local todo list.",
     assumptions: sharedAssumptions,
-    authority: ["Add, inspect, and complete todos."],
+    authority: ["Add, inspect, rename, and complete todos."],
     guarantees: [
-      "Add, list, and complete compose without violating stable identity or locality.",
+      "Add, list, rename, and complete compose without violating stable identity or locality.",
     ],
     implementationFreedom: ["Internal coordination between declared operations."],
-    evidenceRequired: ["Supported receipts for add, list, and complete."],
+    evidenceRequired: ["Supported receipts for add, list, rename, and complete."],
     exclusions: sharedExclusions,
   },
   ...operationBranch(
@@ -146,6 +146,17 @@ export const hierarchy: Capsule[] = [
     "Mark exactly one selected todo complete.",
     [
       "The selected existing todo becomes complete.",
+      "A missing identity changes nothing.",
+      "Every unrelated todo remains identical.",
+    ],
+    ["Exhaustive bounded transition comparison.", "Persistent CLI execution."],
+  ),
+  ...operationBranch(
+    "rename",
+    "Replace the text of exactly one selected todo.",
+    [
+      "The selected existing todo receives the new nonempty text.",
+      "Its identity and completion state remain unchanged.",
       "A missing identity changes nothing.",
       "Every unrelated todo remains identical.",
     ],

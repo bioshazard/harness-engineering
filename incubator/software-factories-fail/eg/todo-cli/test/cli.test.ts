@@ -55,9 +55,16 @@ describe("todo CLI", () => {
       stdout: "Completed 1\n",
       stderr: "",
     });
+    expect(
+      await invoke(statePath, "rename", "2", "write", "formal", "proof"),
+    ).toMatchObject({
+      exitCode: 0,
+      stdout: "Renamed 2: write formal proof\n",
+      stderr: "",
+    });
     expect(await invoke(statePath, "list")).toMatchObject({
       exitCode: 0,
-      stdout: "[x] 1 buy milk\n[ ] 2 write proof\n",
+      stdout: "[x] 1 buy milk\n[ ] 2 write formal proof\n",
       stderr: "",
     });
   });
@@ -69,6 +76,11 @@ describe("todo CLI", () => {
     await invoke(statePath, "add", "keep me");
 
     expect(await invoke(statePath, "done", "99")).toMatchObject({
+      exitCode: 1,
+      stdout: "",
+      stderr: "Todo 99 not found\n",
+    });
+    expect(await invoke(statePath, "rename", "99", "changed")).toMatchObject({
       exitCode: 1,
       stdout: "",
       stderr: "Todo 99 not found\n",
