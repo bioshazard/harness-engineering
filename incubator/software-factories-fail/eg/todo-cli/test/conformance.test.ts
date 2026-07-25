@@ -9,7 +9,7 @@ import {
   checkRename,
   collectEvidence,
 } from "../conformance.ts";
-import { hierarchy } from "../hierarchy.ts";
+import { hierarchy, policies } from "../hierarchy.ts";
 import { completeEveryTodo, renameWithNewIdentity } from "../mutant.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -36,26 +36,54 @@ describe("bounded semantic contracts", () => {
 });
 
 test("evidence composes to a supported product receipt", async () => {
-  const bundle = buildReceipts(hierarchy, await collectEvidence(root));
+  const bundle = buildReceipts(hierarchy, await collectEvidence(root), policies);
   expect(bundle.receipts.every((receipt) => receipt.status === "supported")).toBe(
     true,
   );
   expect(bundle.receipts[0]?.capsuleId).toBe("product.todo-cli");
   expect(bundle.rootReceiptHash).toHaveLength(64);
+  expect(
+    bundle.receipts.every((receipt) => receipt.unmetObligations.length === 0),
+  ).toBe(true);
+});
+
+test("an undischarged obligation remains unknown", async () => {
+  const evidence = await collectEvidence(root);
+  const capabilityEvidence = evidence.get("capability.manage-todos") ?? [];
+  evidence.set(
+    "capability.manage-todos",
+    capabilityEvidence.map((item) => ({ ...item, discharges: [] })),
+  );
+  const bundle = buildReceipts(hierarchy, evidence, policies);
+  const capability = bundle.receipts.find(
+    (receipt) => receipt.capsuleId === "capability.manage-todos",
+  );
+
+  expect(capability?.status).toBe("unknown");
+  expect(capability?.unmetObligations).toEqual([
+    "capability.manage-todos.dispatch",
+  ]);
+  expect(bundle.receipts[0]?.status).toBe("unknown");
 });
 
 test("a parent correction invalidates its receipt and every ancestor", async () => {
   const evidence = await collectEvidence(root);
-  const before = buildReceipts(hierarchy, evidence);
+  const before = buildReceipts(hierarchy, evidence, policies);
   const corrected = hierarchy.map((capsule) =>
     capsule.id === "operation.complete"
       ? {
           ...capsule,
-          guarantees: [...capsule.guarantees, "Completion is idempotent."],
+          guarantees: [
+            ...capsule.guarantees,
+            {
+              id: "operation.complete.idempotent",
+              statement: "Completion is idempotent.",
+            },
+          ],
         }
       : capsule,
   );
-  const after = buildReceipts(corrected, evidence);
+  const after = buildReceipts(corrected, evidence, policies);
   const beforeById = new Map(
     before.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
   );
@@ -76,4 +104,38 @@ test("a parent correction invalidates its receipt and every ancestor", async () 
       ?.status,
   ).toBe("unknown");
   expect(after.receipts[0]?.status).toBe("unknown");
+});
+
+test("a rename-only source revision preserves sibling receipts", async () => {
+  const before = buildReceipts(
+    hierarchy,
+    await collectEvidence(root),
+    policies,
+  );
+  const after = buildReceipts(
+    hierarchy,
+    await collectEvidence(root, hierarchy, policies, {
+      symbolOverrides: {
+        "src/domain.ts#renameTodo": "simulated renameTodo revision",
+      },
+    }),
+    policies,
+  );
+  const beforeById = new Map(
+    before.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
+  );
+  const afterById = new Map(
+    after.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
+  );
+
+  for (const operation of ["add", "list", "complete"]) {
+    expect(afterById.get(`operation.${operation}`)).toBe(
+      beforeById.get(`operation.${operation}`),
+    );
+  }
+  expect(afterById.get("code.rename")).not.toBe(beforeById.get("code.rename"));
+  expect(afterById.get("operation.rename")).not.toBe(
+    beforeById.get("operation.rename"),
+  );
+  expect(after.rootReceiptHash).not.toBe(before.rootReceiptHash);
 });

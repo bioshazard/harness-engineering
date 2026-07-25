@@ -3,12 +3,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildReceipts } from "./contract.ts";
 import { checkComplete, checkRename, collectEvidence } from "./conformance.ts";
-import { hierarchy } from "./hierarchy.ts";
+import { hierarchy, policies } from "./hierarchy.ts";
 import { completeEveryTodo, renameWithNewIdentity } from "./mutant.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const evidence = await collectEvidence(root);
-const bundle = buildReceipts(hierarchy, evidence);
+const bundle = buildReceipts(hierarchy, evidence, policies);
 const receiptPath = join(root, "receipts", "latest.json");
 await mkdir(dirname(receiptPath), { recursive: true });
 await writeFile(receiptPath, `${JSON.stringify(bundle, null, 2)}\n`);

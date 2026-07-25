@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { capsuleKinds, validateHierarchy } from "../contract.ts";
-import { hierarchy } from "../hierarchy.ts";
+import { hierarchy, policies } from "../hierarchy.ts";
 
 test("every branch realizes the full hierarchy", () => {
-  expect(() => validateHierarchy(hierarchy)).not.toThrow();
+  expect(() => validateHierarchy(hierarchy, policies)).not.toThrow();
 
   for (const operation of ["add", "list", "complete", "rename"]) {
     const branch = [

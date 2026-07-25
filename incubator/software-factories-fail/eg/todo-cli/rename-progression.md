@@ -69,7 +69,7 @@ This is artifact coupling, not semantic change propagation. The current
 file-level source bindings and producer hash are too coarse to preserve
 unrelated receipts.
 
-The next probe should add:
+This result prompted a locality follow-up:
 
 - stable identities for individual guarantees;
 - explicit evidence-to-obligation discharge links;
@@ -77,5 +77,10 @@ The next probe should add:
 - operation-specific checker provenance; and
 - symbol-level or operation-specific source bindings.
 
-The exercise supports progressive hierarchy realization. It also shows that
-receipt locality must be earned through finer obligation and provenance seams.
+The follow-up implemented each seam. A simulated change to the bound
+`renameTodo` symbol now changes the rename receipts and their ancestors. The
+add, list, and complete operation receipts remain identical. An undisclosed
+obligation makes its capsule and ancestors `unknown`.
+
+The exercise supports progressive hierarchy realization and now demonstrates
+computable receipt locality rather than only describing it.

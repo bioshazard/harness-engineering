@@ -13,8 +13,9 @@ product
 ```
 
 The hierarchy is executable data in [`hierarchy.ts`](./hierarchy.ts). Each
-capsule declares assumptions, authority, guarantees, implementation freedom,
-required evidence, and exclusions.
+capsule references shared policy and declares authority, stable obligations,
+parent discharges, implementation freedom, required evidence, and local
+exclusions.
 
 ## Product claim
 
@@ -51,7 +52,7 @@ bun run check
 1. checks finite operation models;
 2. exercises each CLI operation against isolated persistent state;
 3. checks that filesystem authority remains in `TodoStore`;
-4. binds code capsules to source hashes;
+4. binds code capsules to operation-specific source-symbol hashes;
 5. composes receipts from code to the product claim; and
 6. confirms that complete-all and rename-new-identity mutants are rejected.
 
@@ -60,11 +61,14 @@ It writes the inspectable receipt bundle to
 
 ## Progressive correction
 
-Each receipt includes its contract hash, evidence-producer hash, and child
-receipt hashes. Evidence for an earlier contract becomes `unknown`. Changing
-one contract invalidates its receipt and every ancestor. Unaffected sibling
-receipts remain stable. The tests demonstrate this with a correction to the
-complete operation.
+Each receipt includes policy and contract hashes, operation-specific
+evidence-producer identity and hashes, discharged and unmet obligations, and
+child receipt hashes. Evidence for an earlier contract becomes `unknown`.
+Missing obligation coverage also becomes `unknown`.
+
+Changing one contract invalidates its receipt and every ancestor. A simulated
+rename-only symbol revision changes the rename path and its ancestors while
+add, list, and complete receipts remain stable.
 
 [`rename-progression.md`](./rename-progression.md) records one top-down change
 through every hierarchy level and reflects on the receipt over-invalidation it
