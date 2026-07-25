@@ -262,3 +262,15 @@ policy, interface, structure, and runtime tools in the capsule model.
 The [Coffee theory-diff prototype](./prototype/) compares the Coffee baseline
 with an existing-card-merge candidate. It tests deterministic extraction before
 the incubator adds a general graph system.
+
+The [formalism-managed todo CLI](./eg/todo-cli/) realizes the complete hierarchy
+from one product claim through executable contracts, Bun code, and receipts.
+
+## Reflection
+
+Factories fail when passing checks substitutes for a shared theory of what code
+owns and where change must stop. These notes recover that theory as explicit
+claims with scoped evidence, not as one universal model. The Coffee probes
+support the technical premise, but they do not show that the projection improves
+human review. The next useful evidence must come from reviewers, not another
+adapter.
