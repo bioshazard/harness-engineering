@@ -91,6 +91,10 @@ hierarchy down to code.
 Review descends until the first disagreement. A correction changes the earliest
 wrong obligation. The agent then realizes the affected hierarchy again.
 
+Operator approval defines a movable frontier. Descendants require bounded
+delegation grants. The frontier can rise only when the newly approved ancestor
+has executable evidence capable of rejecting bad descendant realization.
+
 The contract DAG and projection shapes are stable. TypeScript, Alloy, TLA+, and
 other tools are replaceable realizations where they establish the required
 shape and assurance.

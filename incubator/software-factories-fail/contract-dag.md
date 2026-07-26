@@ -62,8 +62,9 @@ realization revision, assurance level, scope, and result.
 
 `Supported` means:
 
-> Every required projection in this authority-approved contract DAG has
-> current evidence at its required assurance level.
+> Every required projection in this governed contract DAG has current evidence
+> at its required assurance level, and every node is operator-approved or
+> covered by a bounded delegation grant.
 
 It does not mean every human concern was encoded. The authority approval is a
 closed-world boundary, not a proof of product completeness.
@@ -77,11 +78,30 @@ unknown
 out_of_scope
 ```
 
+## Delegation frontier
+
+The operator pins selected contracts. Delegation grants authorize descendant
+realization by capsule kind, projection shape, observed effect, and environment.
+
+The frontier can rise only when the newly operator-owned ancestor has executable
+evidence capable of rejecting bad descendant realizations. Confidence without
+such an oracle is not authority.
+
+Delegation is scoped and reversible:
+
+```text
+domain × obligation × risk × agent × adapter × environment
+```
+
+Novel effects, stale environments, failed evidence, and missing oracles retract
+delegation and trigger escalation.
+
 ## Trust
 
 Generation and verification are separate Modules. A protected authority pins:
 
-- the approved DAG revision;
+- contracts at and above the current delegation frontier;
+- bounded grants for descendant realization;
 - the verifier revision; and
 - allowed evidence producers.
 
@@ -91,7 +111,7 @@ and authority lock, the stack provides traceability but no independent trust.
 
 ## Traversal
 
-Humans can align informally at the top, approve a node, and inspect downward
-until agreement is sufficient. Agents can realize the descendant DAG,
-selecting suitable projection adapters. Correction starts at the earliest
-wrong projection and invalidates only dependent receipts.
+Humans can align informally at the top, approve a frontier, and inspect downward
+only on escalation. Agents realize the descendant DAG. Correction starts at
+the earliest wrong projection; onboarding and recovery traverse the same DAG in
+the opposite direction.

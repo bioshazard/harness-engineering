@@ -1,13 +1,40 @@
 {
-  "schema": 1,
-  "approvedContractRootHash": "6d37d8a12cb3d0540d08ddaf71814e7ad14e598c403fc33199889767f864bc84",
+  "schema": 2,
   "approvedBy": "example-protected-contract-owner",
-  "trustedVerifierHash": "bd16ce5e5e4d7655969bcc805d3d46ee186ff04cd8f9c99874d209438c812de6",
+  "approvedCapsules": {
+    "product.todo-cli": "b7bea484ceae4ed851faad90f0d0aec427f7c578f9c918d1330a96eeca8c700c",
+    "capability.manage-todos": "40406de120756293562742ac124c24ee8e1c42ae33df4395ed496370fbfa1341",
+    "operation.add": "d52546180ad13eedf164c1b0d4083e8a90b022febe7e7bfce3af0864db1d85f6",
+    "operation.list": "4ece77f60d7d720fa3af860014a3e16ab0468d35992b3f43b9b5980a4503d8d7",
+    "operation.complete": "43327fa80523310ee6087ac6a7f0cd9a6508e71976e491399a3134619475f21e",
+    "operation.rename": "1ddf86f73a1a9059fe9a110bb07a68b66661c83a03fce9810d9fe192ddd8b9a0"
+  },
+  "delegations": [
+    {
+      "id": "delegate.operation-realization",
+      "roots": [
+        "module.add-flow",
+        "module.list-flow",
+        "module.complete-flow",
+        "module.rename-flow",
+        "code.persistence"
+      ],
+      "allowedKinds": ["module", "implementation", "code"],
+      "allowedProjectionShapes": ["state-transition", "source-graph"],
+      "allowedEffects": ["local-filesystem"],
+      "environmentId": "todo-local-v1"
+    }
+  ],
+  "environment": {
+    "id": "todo-local-v1",
+    "approvedSnapshotHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb"
+  },
+  "trustedVerifierHash": "3dd28611cf98195658fd80a4ec516b141715b1699ba69829b50536528315671a",
   "trustedProducers": {
     "authority.contract-owner": "example-protected-approval-channel-v1",
-    "conformance.cli": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
-    "conformance.model": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
-    "conformance.source": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
-    "conformance.static": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
+    "conformance.cli": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+    "conformance.model": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+    "conformance.source": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+    "conformance.static": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
   }
 }

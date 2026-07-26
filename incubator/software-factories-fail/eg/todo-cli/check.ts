@@ -24,7 +24,13 @@ await mkdir(dirname(receiptPath), { recursive: true });
 await writeFile(receiptPath, `${JSON.stringify(bundle, null, 2)}\n`);
 
 for (const receipt of bundle.receipts) {
-  console.log(`${receipt.status.toUpperCase().padEnd(9)} ${receipt.capsuleId}`);
+  const control =
+    receipt.control.mode === "delegated"
+      ? `delegated:${receipt.control.grantId}`
+      : receipt.control.mode;
+  console.log(
+    `${receipt.status.toUpperCase().padEnd(9)} ${receipt.capsuleId} [${control}]`,
+  );
 }
 
 const mutant = checkComplete(completeEveryTodo);

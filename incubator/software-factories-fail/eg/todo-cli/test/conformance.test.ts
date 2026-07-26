@@ -60,9 +60,9 @@ describe("bounded semantic adapters", () => {
   });
 });
 
-test("evidence composes only relative to the approved contract", async () => {
+test("evidence composes only relative to the governed contract", async () => {
   const { bundle } = await baseline();
-  expect(bundle.meaning).toBe("supported-relative-to-approved-contract");
+  expect(bundle.meaning).toBe("supported-relative-to-governed-contract");
   expect(bundle.receipts.every((item) => item.status === "supported")).toBe(true);
   expect(receipt(bundle, "product.todo-cli")?.unmetRequirements).toEqual([]);
 });
@@ -110,6 +110,7 @@ test("missing exact evidence cannot be replaced by supported descendants", async
   expect(receipt(changed, "capability.manage-todos")?.unmetRequirements).toEqual([
     "requirement.capability.manage-todos.coverage",
     "requirement.capability.manage-todos.dispatch",
+    "requirement.capability.manage-todos.lifecycle",
   ]);
 });
 
