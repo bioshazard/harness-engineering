@@ -5,7 +5,20 @@
   "exports": "./src/index.ts",
   "scripts": {
     "test": "bun test",
+    "test:live": "bun run scripts/live-pi.ts",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "0.80.2",
+    "@earendil-works/pi-ai": "0.80.2",
+    "@earendil-works/pi-coding-agent": "0.80.2",
+    "@earendil-works/pi-tui": "0.80.2",
+    "typebox": "1.0.63"
+  },
+  "overrides": {
+    "@earendil-works/pi-agent-core": "0.80.2",
+    "@earendil-works/pi-ai": "0.80.2",
+    "@earendil-works/pi-tui": "0.80.2"
   },
   "devDependencies": {
     "@types/bun": "1.2.17",

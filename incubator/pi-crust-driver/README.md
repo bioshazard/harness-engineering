@@ -20,14 +20,15 @@ durable SQLite run
   accepted | rejected
 ```
 
-The worker interface is the future Pi adapter seam:
+The worker interface is the Pi adapter seam:
 
 ```ts
 worker({ runId, intent }) -> proposal payload
 ```
 
-Pi is deliberately not invoked in this probe. The uncertain question is driver
-equivalence, not model execution.
+The default tests use deterministic workers. `createPiProposalWorker` is the
+live adapter: Pi gets one `submit_proposal` tool and no filesystem, shell,
+skills, context files, or decision authority.
 
 ## Demonstrated behavior
 
@@ -38,6 +39,9 @@ equivalence, not model execution.
 - Resume does not rerun the worker or regenerate the proposal.
 - Revision compare-and-swap rejects a stale competing driver.
 - Proposal payload hashes are revalidated when State is loaded.
+- A live Pi session can use existing `openai-codex` OAuth, submit one typed
+  proposal, and terminate.
+- OAuth stays in Pi's auth store. It is never copied into durable Run state.
 
 The TUI is therefore one decision adapter. It is not workflow authority.
 Headless operation makes operator participation asynchronous rather than
@@ -51,11 +55,24 @@ bun run typecheck
 bun test
 ```
 
+Live, using `~/.pi/agent/auth.json` and `openai-codex/gpt-5.4`:
+
+```bash
+bun run test:live
+```
+
+Override the credential file with `PI_AUTH_PATH`. The command prints proposal
+and decision evidence, never authentication material.
+
+The 2026-07-26 live run reached `accepted`: Pi emitted one structured proposal,
+SQLite recorded its hash and identity, then the separate headless policy
+decided it.
+
 ## Non-claims
 
-This probe has one state, one proposal, and one decision. It does not implement
-Pi, Crust's Pocock workflow, proposal schemas, receipts, artifact storage,
-automatic Evaluation, queues, multi-process leasing, or promotion.
+This probe has one state, one proposal schema, and one decision. It does not
+implement Crust's Pocock workflow, general receipts, artifact storage,
+substantive automatic Evaluation, queues, multi-process leasing, or promotion.
 
 Those features should be added only when a concrete next experiment requires
 them.

@@ -1,5 +1,10 @@
 export { Control } from "./control.js";
 export { driveHeadless, driveInteractive } from "./drivers.js";
+export {
+  createPiProposalWorker,
+  ProposalCollector,
+  type PiProposalPayload,
+} from "./pi-worker.js";
 export { RunStore } from "./store.js";
 export type {
   DriverDecision,
