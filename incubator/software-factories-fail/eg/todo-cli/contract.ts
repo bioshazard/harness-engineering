@@ -99,10 +99,26 @@ export type Evidence = {
   details?: unknown;
 };
 
+export type ObservedEffect = "local-filesystem" | "network";
+
+export type DelegationGrant = {
+  id: string;
+  roots: string[];
+  allowedKinds: CapsuleKind[];
+  allowedProjectionShapes: ProjectionShape[];
+  allowedEffects: ObservedEffect[];
+  environmentId: string;
+};
+
 export type AuthorityLock = {
-  schema: 1;
-  approvedContractRootHash: string;
+  schema: 2;
   approvedBy: string;
+  approvedCapsules: Record<string, string>;
+  delegations: DelegationGrant[];
+  environment: {
+    id: string;
+    approvedSnapshotHash: string;
+  };
   trustedVerifierHash: string;
   trustedProducers: Record<string, string>;
 };
@@ -111,7 +127,14 @@ export type VerificationContext = {
   authority: AuthorityLock;
   observedVerifierHash: string;
   observedSubjects: Readonly<Record<string, string>>;
+  observedEnvironmentHash: string;
+  observedEffects: ObservedEffect[];
 };
+
+export type ContractControl =
+  | { mode: "approved" }
+  | { mode: "delegated"; grantId: string }
+  | { mode: "uncontrolled" };
 
 export type Receipt = {
   capsuleId: string;
@@ -123,6 +146,10 @@ export type Receipt = {
   satisfiedRequirements: string[];
   unmetRequirements: string[];
   trustFailures: string[];
+  control: ContractControl;
+  authorityHash: string;
+  environmentHash: string;
+  observedEffects: ObservedEffect[];
   policyHashes: string[];
   assumptions: string[];
   unmodeled: string[];
@@ -130,8 +157,10 @@ export type Receipt = {
 };
 
 export type ReceiptBundle = {
-  meaning: "supported-relative-to-approved-contract";
-  approvedContractRootHash: string;
+  meaning: "supported-relative-to-governed-contract";
+  contractRootHash: string;
+  approvedCapsuleHashes: Record<string, string>;
+  authorityHash: string;
   rootReceiptHash: string;
   receipts: Receipt[];
 };
@@ -303,16 +332,133 @@ export function buildReceipts(
   const rootId = validateHierarchy(capsules, policies);
   const actualRootHash = contractRootHash(capsules, policies);
   const graphTrustFailures: string[] = [];
-  if (context.authority.approvedContractRootHash !== actualRootHash) {
-    graphTrustFailures.push("Contract graph is not authority-approved.");
-  }
   if (context.authority.trustedVerifierHash !== context.observedVerifierHash) {
     graphTrustFailures.push("Receipt verifier does not match the trusted hash.");
+  }
+  if (
+    context.authority.environment.approvedSnapshotHash !==
+    context.observedEnvironmentHash
+  ) {
+    graphTrustFailures.push("The approved operating environment has drifted.");
   }
 
   const capsuleById = new Map(capsules.map((capsule) => [capsule.id, capsule]));
   const policyById = new Map(policies.map((policy) => [policy.id, policy]));
   const receipts = new Map<string, Receipt>();
+  const approvedIds = new Set(Object.keys(context.authority.approvedCapsules));
+  const authorityHash = hash(context.authority);
+  const grantIds = new Set(
+    context.authority.delegations.map((grant) => grant.id),
+  );
+  if (grantIds.size !== context.authority.delegations.length) {
+    graphTrustFailures.push("Delegation grant IDs must be unique.");
+  }
+
+  for (const approvedId of approvedIds) {
+    if (!capsuleById.has(approvedId)) {
+      graphTrustFailures.push(`Approved capsule ${approvedId} is missing.`);
+    }
+  }
+
+  function includesDescendant(root: string, target: string): boolean {
+    if (root === target) return true;
+    const seen = new Set<string>();
+    const pending = [root];
+    while (pending.length > 0) {
+      const id = pending.pop();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      for (const dependency of capsuleById.get(id)?.dependsOn ?? []) {
+        if (dependency === target) return true;
+        pending.push(dependency);
+      }
+    }
+    return false;
+  }
+
+  function approvedAncestors(root: string): Capsule[] {
+    const result: Capsule[] = [];
+    for (const candidate of capsules) {
+      if (approvedIds.has(candidate.id) && includesDescendant(candidate.id, root)) {
+        result.push(candidate);
+      }
+    }
+    return result;
+  }
+
+  function hasExecutableOracle(capsule: Capsule): boolean {
+    return capsule.guarantees.some((obligation) =>
+      obligation.requirements.some((requirement) =>
+        ["integration-test", "model-check", "static-check"].includes(
+          requirement.kind,
+        ),
+      ),
+    );
+  }
+
+  for (const grant of context.authority.delegations) {
+    if (grant.environmentId !== context.authority.environment.id) {
+      graphTrustFailures.push(`${grant.id} targets another environment.`);
+    }
+    for (const root of grant.roots) {
+      if (!approvedAncestors(root).some(hasExecutableOracle)) {
+        graphTrustFailures.push(`${grant.id} has no executable approved ancestor.`);
+        break;
+      }
+    }
+  }
+
+  function controlFor(capsule: Capsule): {
+    control: ContractControl;
+    failures: string[];
+  } {
+    const approvedHash = context.authority.approvedCapsules[capsule.id];
+    if (approvedHash) {
+      const actualHash = capsuleContractHash(capsule, policies);
+      return {
+        control: { mode: "approved" },
+        failures:
+          approvedHash === actualHash
+            ? []
+            : [`${capsule.id} differs from its operator-approved contract.`],
+      };
+    }
+    const grants = [...context.authority.delegations]
+      .sort((left, right) => left.id.localeCompare(right.id))
+      .filter((candidate) =>
+        candidate.roots.some((root) => includesDescendant(root, capsule.id)),
+      );
+    const grant = grants[0];
+    if (!grant) {
+      return {
+        control: { mode: "uncontrolled" },
+        failures: [`${capsule.id} is neither approved nor delegated.`],
+      };
+    }
+    const failures: string[] = [];
+    if (grants.length > 1) {
+      failures.push(`${capsule.id} is covered by overlapping delegation grants.`);
+    }
+    if (!grant.allowedKinds.includes(capsule.kind)) {
+      failures.push(`${grant.id} does not allow ${capsule.kind} capsules.`);
+    }
+    for (const obligation of capsule.guarantees) {
+      if (!grant.allowedProjectionShapes.includes(obligation.projection.shape)) {
+        failures.push(
+          `${grant.id} does not allow ${obligation.projection.shape} projections.`,
+        );
+      }
+    }
+    for (const effect of context.observedEffects) {
+      if (!grant.allowedEffects.includes(effect)) {
+        failures.push(`${grant.id} does not allow the observed ${effect} effect.`);
+      }
+    }
+    return {
+      control: { mode: "delegated", grantId: grant.id },
+      failures,
+    };
+  }
 
   function build(capsuleId: string): Receipt {
     const existing = receipts.get(capsuleId);
@@ -328,7 +474,8 @@ export function buildReceipts(
     const requirements = capsule.guarantees.flatMap((obligation) =>
       obligation.requirements.map((requirement) => ({ obligation, requirement })),
     );
-    const trustFailures = [...graphTrustFailures];
+    const governance = controlFor(capsule);
+    const trustFailures = [...graphTrustFailures, ...governance.failures];
     const satisfied = new Set<string>();
     const acceptedEvidence: Evidence[] = [];
 
@@ -393,6 +540,10 @@ export function buildReceipts(
       satisfiedRequirements,
       unmetRequirements,
       trustFailures: [...new Set(trustFailures)].sort(),
+      control: governance.control,
+      authorityHash,
+      environmentHash: context.observedEnvironmentHash,
+      observedEffects: [...context.observedEffects].sort(),
       policyHashes: resolvedPolicies.map(hash),
       assumptions: [
         ...resolvedPolicies.flatMap((policy) => policy.assumptions),
@@ -410,8 +561,10 @@ export function buildReceipts(
 
   const root = build(rootId);
   return {
-    meaning: "supported-relative-to-approved-contract",
-    approvedContractRootHash: context.authority.approvedContractRootHash,
+    meaning: "supported-relative-to-governed-contract",
+    contractRootHash: actualRootHash,
+    approvedCapsuleHashes: context.authority.approvedCapsules,
+    authorityHash,
     rootReceiptHash: root.receiptHash,
     receipts: capsules.map((capsule) => build(capsule.id)),
   };

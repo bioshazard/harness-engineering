@@ -51,7 +51,7 @@ failed the operation contract:
 VIOLATED mutant.rename-new-identity
 ```
 
-The realized DAG produced a receipt supported relative to the approved
+The realized DAG produced a receipt supported relative to the governed
 contract.
 
 ## Reflection

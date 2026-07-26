@@ -33,10 +33,10 @@ Authority flows downward. Evidence flows upward.
 
 ## Completeness
 
-A receipt is supported relative to an authority-approved contract when every
-required obligation has suitable current evidence at its assurance floor.
-This is closed-world contract coverage, not proof that the obligation set
-contains every human concern.
+A receipt is supported relative to a governed contract when every required
+obligation has suitable current evidence at its assurance floor and every node
+is approved or delegated. This is closed-world contract coverage, not proof
+that the obligation set contains every human concern.
 
 Completeness does not require every available tool. A small transition can use
 executable TypeScript contracts. A concurrent protocol can require TLA+. A
@@ -72,6 +72,11 @@ itself semantic conformance evidence.
 Agents propose and realize the hierarchy below an approved capsule. They can
 select implementations and evidence adapters. They cannot silently weaken an
 approved ancestor.
+
+The operator can raise the delegation frontier after calibrated success, but
+only to an ancestor with executable evidence strong enough to reject bad
+descendant realization. Novel effects, stale assumptions, or failed evidence
+lower the frontier again.
 
 Changing an obligation invalidates its evidence and every dependent receipt.
 The affected hierarchy must be realized again. Unrelated receipts remain

@@ -25,6 +25,11 @@ The todo probe now executes machine-level attacks:
 - `out_of_scope` stays distinct;
 - verifier revisions require authority approval; and
 - a dispatch-source revision stales its prior source evidence.
+- pinned frontier contracts resist fresh evidence for semantic weakening;
+- capability delegation requires a composed executable oracle;
+- product delegation is rejected while product has approval only;
+- runtime drift and novel effects retract delegation; and
+- authority-budget changes alter receipt identity.
 
 Still untested:
 

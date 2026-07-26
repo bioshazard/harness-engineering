@@ -274,6 +274,9 @@ the incubator adds a general graph system.
 
 The [contract-managed todo CLI](./eg/todo-cli/) realizes the contract DAG from
 one approved product boundary through typed projections, Bun code, and receipts.
+Its [delegation crucible](./eg/todo-cli/delegation-crucible.md) tests a movable
+operator frontier, bounded effects, drift retraction, and the executable-oracle
+floor for raising delegation.
 
 ## Reflection
 

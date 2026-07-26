@@ -8,6 +8,7 @@ import {
   type AuthorityLock,
   type Capsule,
   type Evidence,
+  type ObservedEffect,
   type Policy,
   type VerificationContext,
 } from "./contract.ts";
@@ -321,6 +322,50 @@ export async function checkCliRename(): Promise<CheckResult> {
   });
 }
 
+export async function checkCliLifecycle(): Promise<CheckResult> {
+  return withStatePath(async (statePath) => {
+    const output: string[] = [];
+    const errors: string[] = [];
+    const invoke = (args: string[]) =>
+      runCli(args, {
+        statePath,
+        stdout: (line) => output.push(line),
+        stderr: (line) => errors.push(line),
+      });
+    const exitCodes = [
+      await invoke(["add", "first"]),
+      await invoke(["add", "second"]),
+      await invoke(["rename", "1", "renamed"]),
+      await invoke(["done", "2"]),
+      await invoke(["list"]),
+    ];
+    const state = await new TodoStore(statePath).load();
+    const expected: TodoState = {
+      nextId: 3,
+      todos: [
+        { id: 1, text: "renamed", completed: false },
+        { id: 2, text: "second", completed: true },
+      ],
+    };
+    return exitCodes.every((code) => code === 0) &&
+      errors.length === 0 &&
+      JSON.stringify(state) === JSON.stringify(expected) &&
+      output.slice(-2).join("\n") ===
+        "[ ] 1 renamed\n[x] 2 second"
+      ? supported(
+          "cli-lifecycle",
+          "Add, rename, complete, list, and reload compose with stable locality.",
+        )
+      : violated("cli-lifecycle", "Composed todo lifecycle failed.", {
+          exitCodes,
+          errors,
+          output,
+          state,
+          expected,
+        });
+  });
+}
+
 export async function checkEffectBoundary(
   root: string,
 ): Promise<CheckResult> {
@@ -390,7 +435,31 @@ export async function verificationContext(
       .update(await readFile(join(root, "contract.ts")))
       .digest("hex"),
     observedSubjects,
+    observedEnvironmentHash: hash({
+      runtime: "bun",
+      runtimeMajor:
+        (process.versions as Record<string, string | undefined>).bun?.split(
+          ".",
+        )[0] ?? "unknown",
+    }),
+    observedEffects: await observeEffects(root),
   };
+}
+
+async function observeEffects(root: string): Promise<ObservedEffect[]> {
+  const effects = new Set<ObservedEffect>();
+  const src = join(root, "src");
+  for (const file of await readdir(src, { recursive: true })) {
+    if (!file.endsWith(".ts")) continue;
+    const source = await readFile(join(src, file), "utf8");
+    if (/node:fs|Bun\.file|Bun\.write/.test(source)) {
+      effects.add("local-filesystem");
+    }
+    if (/node:(?:http|https|net|tls)|\bfetch\s*\(/.test(source)) {
+      effects.add("network");
+    }
+  }
+  return [...effects].sort();
 }
 
 async function sourceSubjectHash(
@@ -517,6 +586,11 @@ export async function collectEvidence(
     complete: await checkCliComplete(),
     rename: await checkCliRename(),
   };
+  add(
+    "capability.manage-todos",
+    "capability.manage-todos.lifecycle",
+    await checkCliLifecycle(),
+  );
   const effectBoundary = await checkEffectBoundary(root);
   for (const name of ["add", "list", "complete", "rename"] as const) {
     add(

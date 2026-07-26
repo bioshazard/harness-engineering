@@ -31,10 +31,11 @@ bun run check
 
 The pure verifier in [`contract.ts`](./contract.ts) checks:
 
-- the authority-approved contract root;
+- operator-approved frontier contracts and bounded descendant grants;
 - the pinned verifier and evidence producers;
 - exact obligation, projection, adapter, and assurance matches;
 - current source-realization hashes;
+- current environment and observed effect authority;
 - all DAG dependencies; and
 - distinct `supported`, `violated`, `unknown`, and `out_of_scope` results.
 
@@ -43,10 +44,14 @@ enumerates bounded operation models, runs persistent CLI checks, inspects the
 effect boundary, and hashes each declared file plus recursive relative imports.
 It cannot select which obligations its results satisfy.
 
-[`authority-lock.json`](./authority-lock.json) represents protected owner/CI
-control. In a real repository, the agent that edits product code must not also
-control this lock. If one actor controls code, evidence, verifier, and lock,
-receipts are only self-attestation.
+[`authority-lock.json`](./authority-lock.json) pins product, capability, and
+operation contracts. It delegates module-through-code realization with local
+filesystem authority. In a real repository, the agent that edits product code
+must not control this lock.
+
+[`delegation-crucible.md`](./delegation-crucible.md) demonstrates raising the
+frontier to capability after adding a composed lifecycle oracle. Raising it to
+product is rejected because product has no executable outcome oracle.
 
 ## Adversarial properties
 
@@ -59,8 +64,9 @@ Tests demonstrate:
 - untrusted producers and verifier revisions become `unknown`;
 - `out_of_scope` propagates distinctly; and
 - stale dispatch evidence is detected while operation receipts remain local.
+- environment drift and novel network authority retract delegation.
 
-The receipt means **supported relative to the approved contract**. It does not
+The receipt means **supported relative to the governed contract**. It does not
 prove that humans encoded every relevant concern. The finite transition models
 cover zero to three todos; concurrency, corruption, and larger states remain
 excluded.
