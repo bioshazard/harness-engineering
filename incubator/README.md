@@ -22,6 +22,11 @@ directory names.
 3. [`email-review-send`](./email-review-send/) — authority around a sensitive effect.
 4. [`crust`](./crust/) — durable, Pi-native state and evidence around Pocock.
 5. [`podcast-producer`](./podcast-producer/) — a broader workflow case study.
+
+Small follow-up probes:
+
+- [`pi-crust-driver`](./pi-crust-driver/) — one durable proposal state driven
+  interactively or by headless Policy.
 Conceptual threads still being worked out:
 
 - [`scale-of-control`](./scale-of-control/)
