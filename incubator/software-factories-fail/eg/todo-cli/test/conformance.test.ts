@@ -1,20 +1,52 @@
 import { describe, expect, test } from "bun:test";
-import { dirname } from "node:path";
+import { appendFile, cp, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildReceipts } from "../contract.ts";
+import { buildReceipts, type Evidence } from "../contract.ts";
 import {
   checkAdd,
   checkComplete,
   checkList,
   checkRename,
   collectEvidence,
+  loadAuthority,
+  verificationContext,
 } from "../conformance.ts";
 import { hierarchy, policies } from "../hierarchy.ts";
 import { completeEveryTodo, renameWithNewIdentity } from "../mutant.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
-describe("bounded semantic contracts", () => {
+async function baseline() {
+  const authority = await loadAuthority(root);
+  const evidence = await collectEvidence(root, authority);
+  const context = await verificationContext(root, authority);
+  return {
+    authority,
+    evidence,
+    context,
+    bundle: buildReceipts(hierarchy, evidence, policies, context),
+  };
+}
+
+function withoutEvidence(
+  evidence: Map<string, Evidence[]>,
+  capsuleId: string,
+): Map<string, Evidence[]> {
+  const copy = new Map(evidence);
+  copy.delete(capsuleId);
+  return copy;
+}
+
+function receipt(
+  bundle: ReturnType<typeof buildReceipts>,
+  capsuleId: string,
+) {
+  return bundle.receipts.find((item) => item.capsuleId === capsuleId);
+}
+
+describe("bounded semantic adapters", () => {
   test("the concrete implementation conforms", () => {
     expect(checkAdd().status).toBe("supported");
     expect(checkList().status).toBe("supported");
@@ -22,120 +54,130 @@ describe("bounded semantic contracts", () => {
     expect(checkRename().status).toBe("supported");
   });
 
-  test("the complete-all mutant is rejected", () => {
-    const result = checkComplete(completeEveryTodo);
-    expect(result.status).toBe("violated");
-    expect(result.details).toMatchObject({ id: 1 });
-  });
-
-  test("the rename-with-new-identity mutant is rejected", () => {
-    const result = checkRename(renameWithNewIdentity);
-    expect(result.status).toBe("violated");
-    expect(result.details).toMatchObject({ id: 1 });
+  test("adversarial mutants are rejected", () => {
+    expect(checkComplete(completeEveryTodo).status).toBe("violated");
+    expect(checkRename(renameWithNewIdentity).status).toBe("violated");
   });
 });
 
-test("evidence composes to a supported product receipt", async () => {
-  const bundle = buildReceipts(hierarchy, await collectEvidence(root), policies);
-  expect(bundle.receipts.every((receipt) => receipt.status === "supported")).toBe(
-    true,
-  );
-  expect(bundle.receipts[0]?.capsuleId).toBe("product.todo-cli");
-  expect(bundle.rootReceiptHash).toHaveLength(64);
-  expect(
-    bundle.receipts.every((receipt) => receipt.unmetObligations.length === 0),
-  ).toBe(true);
+test("evidence composes only relative to the approved contract", async () => {
+  const { bundle } = await baseline();
+  expect(bundle.meaning).toBe("supported-relative-to-approved-contract");
+  expect(bundle.receipts.every((item) => item.status === "supported")).toBe(true);
+  expect(receipt(bundle, "product.todo-cli")?.unmetRequirements).toEqual([]);
 });
 
-test("an undischarged obligation remains unknown", async () => {
-  const evidence = await collectEvidence(root);
-  const capabilityEvidence = evidence.get("capability.manage-todos") ?? [];
-  evidence.set(
-    "capability.manage-todos",
-    capabilityEvidence.map((item) => ({ ...item, discharges: [] })),
+test("annotation edits are non-normative; projection edits stale approval and evidence", async () => {
+  const { evidence, context, bundle } = await baseline();
+  const relabeled = hierarchy.map((capsule) =>
+    capsule.id === "implementation.rename"
+      ? { ...capsule, annotation: "Misleading prose cannot change semantics." }
+      : capsule,
   );
-  const bundle = buildReceipts(hierarchy, evidence, policies);
-  const capability = bundle.receipts.find(
-    (receipt) => receipt.capsuleId === "capability.manage-todos",
-  );
-
-  expect(capability?.status).toBe("unknown");
-  expect(capability?.unmetObligations).toEqual([
-    "capability.manage-todos.dispatch",
-  ]);
-  expect(bundle.receipts[0]?.status).toBe("unknown");
-});
-
-test("a parent correction invalidates its receipt and every ancestor", async () => {
-  const evidence = await collectEvidence(root);
-  const before = buildReceipts(hierarchy, evidence, policies);
-  const corrected = hierarchy.map((capsule) =>
-    capsule.id === "operation.complete"
+  const changedProjection = hierarchy.map((capsule) =>
+    capsule.id === "implementation.rename"
       ? {
           ...capsule,
-          guarantees: [
-            ...capsule.guarantees,
-            {
-              id: "operation.complete.idempotent",
-              statement: "Completion is idempotent.",
+          guarantees: capsule.guarantees.map((obligation) => ({
+            ...obligation,
+            projection: {
+              ...obligation.projection,
+              artifact: { adversarialMeaning: "rename deletes every todo" },
             },
-          ],
+          })),
         }
       : capsule,
   );
-  const after = buildReceipts(corrected, evidence, policies);
-  const beforeById = new Map(
-    before.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
-  );
-  const afterById = new Map(
-    after.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
-  );
 
-  expect(afterById.get("operation.complete")).not.toBe(
-    beforeById.get("operation.complete"),
-  );
-  expect(afterById.get("capability.manage-todos")).not.toBe(
-    beforeById.get("capability.manage-todos"),
-  );
-  expect(after.rootReceiptHash).not.toBe(before.rootReceiptHash);
-  expect(afterById.get("operation.add")).toBe(beforeById.get("operation.add"));
   expect(
-    after.receipts.find((receipt) => receipt.capsuleId === "operation.complete")
-      ?.status,
-  ).toBe("unknown");
-  expect(after.receipts[0]?.status).toBe("unknown");
+    buildReceipts(relabeled, evidence, policies, context).rootReceiptHash,
+  ).toBe(bundle.rootReceiptHash);
+  const changed = buildReceipts(changedProjection, evidence, policies, context);
+  expect(receipt(changed, "implementation.rename")?.status).toBe("unknown");
+  expect(receipt(changed, "product.todo-cli")?.status).toBe("unknown");
 });
 
-test("a rename-only source revision preserves sibling receipts", async () => {
-  const before = buildReceipts(
+test("missing exact evidence cannot be replaced by supported descendants", async () => {
+  const { evidence, context } = await baseline();
+  const changed = buildReceipts(
     hierarchy,
-    await collectEvidence(root),
+    withoutEvidence(evidence, "capability.manage-todos"),
     policies,
+    context,
   );
-  const after = buildReceipts(
-    hierarchy,
-    await collectEvidence(root, hierarchy, policies, {
-      symbolOverrides: {
-        "src/domain.ts#renameTodo": "simulated renameTodo revision",
-      },
-    }),
-    policies,
-  );
-  const beforeById = new Map(
-    before.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
-  );
-  const afterById = new Map(
-    after.receipts.map((receipt) => [receipt.capsuleId, receipt.receiptHash]),
-  );
+  expect(receipt(changed, "operation.add")?.status).toBe("supported");
+  expect(receipt(changed, "capability.manage-todos")?.status).toBe("unknown");
+  expect(receipt(changed, "capability.manage-todos")?.unmetRequirements).toEqual([
+    "requirement.capability.manage-todos.coverage",
+    "requirement.capability.manage-todos.dispatch",
+  ]);
+});
 
-  for (const operation of ["add", "list", "complete"]) {
-    expect(afterById.get(`operation.${operation}`)).toBe(
-      beforeById.get(`operation.${operation}`),
+test("untrusted, under-assured, and missing approval evidence remain unknown", async () => {
+  const { evidence, context } = await baseline();
+  const cases = [
+    (item: Evidence) => ({ ...item, producerHash: "untrusted" }),
+    (item: Evidence) => ({ ...item, assurance: 0 as const }),
+  ];
+  for (const mutate of cases) {
+    const changedEvidence = new Map(evidence);
+    changedEvidence.set(
+      "operation.rename",
+      (evidence.get("operation.rename") ?? []).map(mutate),
     );
+    const changed = buildReceipts(hierarchy, changedEvidence, policies, context);
+    expect(receipt(changed, "operation.rename")?.status).toBe("unknown");
   }
-  expect(afterById.get("code.rename")).not.toBe(beforeById.get("code.rename"));
-  expect(afterById.get("operation.rename")).not.toBe(
-    beforeById.get("operation.rename"),
+
+  const noApproval = buildReceipts(
+    hierarchy,
+    withoutEvidence(evidence, "product.todo-cli"),
+    policies,
+    context,
   );
-  expect(after.rootReceiptHash).not.toBe(before.rootReceiptHash);
+  expect(receipt(noApproval, "product.todo-cli")?.status).toBe("unknown");
+});
+
+test("out-of-scope is distinct and propagates", async () => {
+  const { evidence, context } = await baseline();
+  const changedEvidence = new Map(evidence);
+  changedEvidence.set(
+    "implementation.rename",
+    (evidence.get("implementation.rename") ?? []).map((item) => ({
+      ...item,
+      status: "out_of_scope" as const,
+    })),
+  );
+  const changed = buildReceipts(hierarchy, changedEvidence, policies, context);
+  expect(receipt(changed, "implementation.rename")?.status).toBe("out_of_scope");
+  expect(receipt(changed, "product.todo-cli")?.status).toBe("out_of_scope");
+});
+
+test("verifier and current source graph are independently pinned", async () => {
+  const { authority, evidence, context } = await baseline();
+  const untrustedVerifier = buildReceipts(hierarchy, evidence, policies, {
+    ...context,
+    observedVerifierHash: "edited-verifier",
+  });
+  expect(receipt(untrustedVerifier, "product.todo-cli")?.status).toBe("unknown");
+
+  const temporary = await mkdtemp(join(tmpdir(), "todo-dag-"));
+  const copyRoot = join(temporary, "todo-cli");
+  try {
+    await cp(root, copyRoot, { recursive: true });
+    await appendFile(
+      join(copyRoot, "src/commands/index.ts"),
+      "\n// simulated dispatch revision\n",
+    );
+    const changed = buildReceipts(
+      hierarchy,
+      evidence,
+      policies,
+      await verificationContext(copyRoot, authority),
+    );
+    expect(receipt(changed, "capability.manage-todos")?.status).toBe("unknown");
+    expect(receipt(changed, "operation.rename")?.status).toBe("supported");
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
 });

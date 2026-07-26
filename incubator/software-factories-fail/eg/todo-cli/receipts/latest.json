@@ -1,20 +1,37 @@
 {
-  "rootReceiptHash": "19788857c726276656414d3def021a79f847d90e6c05d6400d27febc55d5806d",
+  "meaning": "supported-relative-to-approved-contract",
+  "approvedContractRootHash": "6d37d8a12cb3d0540d08ddaf71814e7ad14e598c403fc33199889767f864bc84",
+  "rootReceiptHash": "10978a11cc7584d24804aa1050a111df62a9c9df3e89be973cd66ef0230b893b",
   "receipts": [
     {
       "capsuleId": "product.todo-cli",
       "kind": "product",
       "status": "supported",
-      "contractHash": "a3ac1d6cf94f17bf3e128ae47f836d3e9434a019758c0c91f21fa3906566ec06",
-      "childReceiptHashes": [
-        "61fc211af5e7ecaba20bb66686484189f434da8e1b1019e173f2a150cbaf7481"
+      "contractHash": "b7bea484ceae4ed851faad90f0d0aec427f7c578f9c918d1330a96eeca8c700c",
+      "dependencyReceiptHashes": [
+        "c46e88e10b1644360085aa85cc595985859b8fdc58cf0c8e1649fd4b79f8be2f"
       ],
-      "evidence": [],
-      "dischargedObligations": [
-        "product.todo-cli.locality",
-        "product.todo-cli.stable-identity"
+      "evidence": [
+        {
+          "id": "approval-product.todo-cli.coverage",
+          "status": "supported",
+          "summary": "Approved by example-protected-contract-owner in the authority lock.",
+          "requirementId": "requirement.product.todo-cli.coverage",
+          "obligationId": "product.todo-cli.coverage",
+          "projectionHash": "670820c7bfe91bf2cb2af2e78e86ac956f1de07fac83f45c4c93b92fd9701cfd",
+          "kind": "approval",
+          "adapter": "authority-lock/v1",
+          "assurance": 1,
+          "producerId": "authority.contract-owner",
+          "producerHash": "example-protected-approval-channel-v1",
+          "subjectHash": "example-protected-approval-channel-v1"
+        }
       ],
-      "unmetObligations": [],
+      "satisfiedRequirements": [
+        "requirement.product.todo-cli.coverage"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -26,44 +43,71 @@
         "Multiple users, synchronization, concurrency, and corruption recovery.",
         "Deletion, priorities, dates, and ordering promises."
       ],
-      "receiptHash": "19788857c726276656414d3def021a79f847d90e6c05d6400d27febc55d5806d"
+      "receiptHash": "10978a11cc7584d24804aa1050a111df62a9c9df3e89be973cd66ef0230b893b"
     },
     {
       "capsuleId": "capability.manage-todos",
       "kind": "capability",
       "status": "supported",
-      "contractHash": "d2843df170ade89283d27b57fce7161f1c11987960b651cc23d0814aca5f6186",
-      "childReceiptHashes": [
-        "7f39da87754f3c3d4f5d572e3884799343e322cbc6dfe803c473ed30e3ec9ac2",
-        "2b6d15c7330e59910537fe2ae4ea47e7632c69a7e6056cab5f5193a4131d451d",
-        "f8fe5497d3c4e76acf5b2d4a5dad20e414e3519a864abc70fb093ac2a7757989",
-        "58d0c8eb469d002cfbe3ed835eef04a46295fa5cb1ab593de3728b47dd36f290"
+      "contractHash": "67c4310a613e11b76e91444e0ce6e102b17908df0d914719b3c7813a8ea9254a",
+      "dependencyReceiptHashes": [
+        "1269c18b6123c5c0247e90de4ab98f732477bae587bdaa8d8970540fac9f4628",
+        "796c29ab9e04a310b673070b43e5f67c85879a4508fb5e8edb9fd0143c965bc0",
+        "e732ff02d2053d653297fa5b95951f94e91b8317e097af3384ad510ce989d36a",
+        "1476995c16c868eb83c354f217243bf9ae59b4531fd533d51620a190af171569"
       ],
       "evidence": [
         {
+          "id": "approval-capability.manage-todos.coverage",
+          "status": "supported",
+          "summary": "Approved by example-protected-contract-owner in the authority lock.",
+          "requirementId": "requirement.capability.manage-todos.coverage",
+          "obligationId": "capability.manage-todos.coverage",
+          "projectionHash": "70283375693aab89117830b2b6b934cf6daff2c10779b31afa1b9c0055358ceb",
+          "kind": "approval",
+          "adapter": "authority-lock/v1",
+          "assurance": 1,
+          "producerId": "authority.contract-owner",
+          "producerHash": "example-protected-approval-channel-v1",
+          "subjectHash": "example-protected-approval-channel-v1"
+        },
+        {
           "id": "source-capability.manage-todos",
           "status": "supported",
-          "summary": "2 source files bound by SHA-256.",
+          "summary": "14 source-closure files bound by SHA-256.",
           "details": {
-            "src/cli-app.ts#runCli": "eded0464484164fec8757ffb9043697f3cbcadfa2de4228f1c9808de9cae70ad",
-            "src/cli.ts": "2134f991070f758c5d3fd173e13e8a622568f9653a348b19704ae017daab0e77"
+            "src/cli-app.ts": "55e9aca25ec7877976e4242599039b000d3f19923f647671909a20e26ab920fb",
+            "src/cli.ts": "2134f991070f758c5d3fd173e13e8a622568f9653a348b19704ae017daab0e77",
+            "src/commands/add.ts": "55e14d2aebf16310f56878dcea6b4eb0366cb39c77a21a01a93d5cee4d45c678",
+            "src/commands/complete.ts": "28028aeb5c4e0e9d4e54bf0254ce73fe85e40f33ea79c6bd54ca5b146169c3cd",
+            "src/commands/index.ts": "6f70726c8697aec8d44f78d3489f9a1e2bbda1b33054477d6138968363e8195a",
+            "src/commands/list.ts": "14d088c1cd09ae51b5db54e99f72b53ba39a435731068e1cd7ff53624afedb0a",
+            "src/commands/rename.ts": "4c6b810c3461701ba46931d111cdf126682f54597dca3fa86bfeabbbd02394b4",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/add.ts": "eba30ab26981940249ee3d5e062d1f1ae40e20bd4e6c0d9201bfba987a9d9178",
+            "src/operations/complete.ts": "df9473130815dd36b561bf51c95a36e2c2393bdf35e8a6f08a6e201f9727aee5",
+            "src/operations/list.ts": "2cc01f216a6c1a7b9b368526633a09628ab1a7f77f49201d339276b1cb6c0ea1",
+            "src/operations/rename.ts": "746d0561042c5ad1692888b9866ba8511e97eab19212ae9799f9ea276bd15e7d",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
           },
-          "discharges": [
-            "capability.manage-todos.dispatch"
-          ],
-          "contractHash": "d2843df170ade89283d27b57fce7161f1c11987960b651cc23d0814aca5f6186",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "482712adb1650b174e51143e41ccd1fd14c051daf092b4f2846dba98a541195f"
+          "requirementId": "requirement.capability.manage-todos.dispatch",
+          "obligationId": "capability.manage-todos.dispatch",
+          "projectionHash": "fa416546a5f4c924bb2ef6a47f26deaf2cac6339477273066b65cce98bfee767",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "de02c318a2d0ae7ff911133551799f2acb4ea0556e1b73a375bca86582affe5d"
         }
       ],
-      "dischargedObligations": [
-        "capability.manage-todos.add",
-        "capability.manage-todos.complete",
-        "capability.manage-todos.dispatch",
-        "capability.manage-todos.list",
-        "capability.manage-todos.rename"
+      "satisfiedRequirements": [
+        "requirement.capability.manage-todos.coverage",
+        "requirement.capability.manage-todos.dispatch"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -74,37 +118,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "61fc211af5e7ecaba20bb66686484189f434da8e1b1019e173f2a150cbaf7481"
+      "receiptHash": "c46e88e10b1644360085aa85cc595985859b8fdc58cf0c8e1649fd4b79f8be2f"
     },
     {
       "capsuleId": "operation.add",
       "kind": "operation",
       "status": "supported",
-      "contractHash": "f9abc232d0c2e0a3b77b15d868d5c15181197154968bfb971dab1b93112c49fc",
-      "childReceiptHashes": [
-        "f953ba3fba75e09d89d5ad5bd8a2e790f9bcf1fa2ff43fea45360e33e9fc33d0"
+      "contractHash": "d52546180ad13eedf164c1b0d4083e8a90b022febe7e7bfce3af0864db1d85f6",
+      "dependencyReceiptHashes": [
+        "d084a3c4fc97baf54fa8791e563b837d0f9f69f15a13ec33fc049f233acd4605"
       ],
       "evidence": [
         {
           "id": "cli-add",
           "status": "supported",
           "summary": "Add persists one stable todo across invocations.",
-          "discharges": [
-            "operation.add.pending-identity",
-            "operation.add.locality",
-            "operation.add.persistence"
-          ],
-          "contractHash": "f9abc232d0c2e0a3b77b15d868d5c15181197154968bfb971dab1b93112c49fc",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "6e8c95d18c276ae6f789c320ceb7b9fe23b0e43ca852e22f21094a4eee5174be"
+          "requirementId": "requirement.operation.add.persistent-cli",
+          "obligationId": "operation.add.persistent-cli",
+          "projectionHash": "d403f76ead67dcf961360c33d76a76e0d9cec63abd0c2cc801c7824ebfcf2a2b",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "operation.add.locality",
-        "operation.add.pending-identity",
-        "operation.add.persistence"
+      "satisfiedRequirements": [
+        "requirement.operation.add.persistent-cli"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -115,35 +159,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "7f39da87754f3c3d4f5d572e3884799343e322cbc6dfe803c473ed30e3ec9ac2"
+      "receiptHash": "1269c18b6123c5c0247e90de4ab98f732477bae587bdaa8d8970540fac9f4628"
     },
     {
       "capsuleId": "module.add-flow",
       "kind": "module",
       "status": "supported",
-      "contractHash": "576d928782780b27ad31cab1d5b4e9deb016b77c5c4b9685ca695ea57575b190",
-      "childReceiptHashes": [
-        "6f5f2b72a4a413fcde54b2958c19b72bc0a07cbe05d7e73a1ed3091926f33733"
+      "contractHash": "700276881f80058affd75099a9ce03ce529c45d017c90b1b05fc375271b28a97",
+      "dependencyReceiptHashes": [
+        "5ac97722ee226aea735ac70a097602ca41c2f476d27f2c89a9ab1c6805c468a8"
       ],
       "evidence": [
         {
           "id": "effect-boundary",
           "status": "supported",
           "summary": "Only TodoStore possesses filesystem capabilities.",
-          "discharges": [
-            "module.add-flow.interfaces",
-            "module.add-flow.effects"
-          ],
-          "contractHash": "576d928782780b27ad31cab1d5b4e9deb016b77c5c4b9685ca695ea57575b190",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "9319b1653153e5fd918caf7b1ce3f94a7d5676059367b95cbd7f022959aa9fad"
+          "requirementId": "requirement.module.add-flow.effects",
+          "obligationId": "module.add-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "module.add-flow.effects",
-        "module.add-flow.interfaces"
+      "satisfiedRequirements": [
+        "requirement.module.add-flow.effects"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -154,37 +200,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "f953ba3fba75e09d89d5ad5bd8a2e790f9bcf1fa2ff43fea45360e33e9fc33d0"
+      "receiptHash": "d084a3c4fc97baf54fa8791e563b837d0f9f69f15a13ec33fc049f233acd4605"
     },
     {
       "capsuleId": "implementation.add",
       "kind": "implementation",
       "status": "supported",
-      "contractHash": "9d75057650e6eb54b2c23dfe5a4537a205eb25a14d402efa5fa06e95c972a962",
-      "childReceiptHashes": [
-        "4019ef38204884bfb5fce6f4a03a1439dc2834b83781a111bc1fda31e0352e98"
+      "contractHash": "de97600ff30a460ed45a839afa7456ad84e9915a53b07f575ef5d49a0b2eef96",
+      "dependencyReceiptHashes": [
+        "f17bcd9f28f3c41040a373ce587e99837e502694efe0bde771e239aee9869ba8"
       ],
       "evidence": [
         {
           "id": "finite-add",
           "status": "supported",
           "summary": "Add preserves every prior todo in all 15 bounded states.",
-          "discharges": [
-            "implementation.add.pending-identity",
-            "implementation.add.locality",
-            "implementation.add.persistence"
-          ],
-          "contractHash": "9d75057650e6eb54b2c23dfe5a4537a205eb25a14d402efa5fa06e95c972a962",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "d13231e0066af61c287753426b45abd86ad417abd7cc674d036a46120d0ee434"
+          "requirementId": "requirement.implementation.add.bounded-model",
+          "obligationId": "implementation.add.bounded-model",
+          "projectionHash": "1ca32b08511269aea9c4ad7b87d1dc6d9db0e3018e384e323380a7052ac6ef5c",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "implementation.add.locality",
-        "implementation.add.pending-identity",
-        "implementation.add.persistence"
+      "satisfiedRequirements": [
+        "requirement.implementation.add.bounded-model"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -194,72 +240,82 @@
       ],
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery.",
-        "States outside the declared finite conformance model."
+        "States beyond three todos."
       ],
-      "receiptHash": "6f5f2b72a4a413fcde54b2958c19b72bc0a07cbe05d7e73a1ed3091926f33733"
+      "receiptHash": "5ac97722ee226aea735ac70a097602ca41c2f476d27f2c89a9ab1c6805c468a8"
     },
     {
       "capsuleId": "code.add",
       "kind": "code",
       "status": "supported",
-      "contractHash": "f599f383541daebbfc7a50537a6252e0dcf8139edc09890455b953761128530e",
-      "childReceiptHashes": [],
+      "contractHash": "bb7db76ed25e11a7e4854dd7a33dfd842b2ab1b6c2172390df8f0d5d0e35ae6d",
+      "dependencyReceiptHashes": [
+        "8a6cd9264a84847dcba83ba720ab21031fae9e6d79f3e31f066eb64664c5c18d"
+      ],
       "evidence": [
         {
           "id": "source-code.add",
           "status": "supported",
-          "summary": "3 source files bound by SHA-256.",
+          "summary": "5 source-closure files bound by SHA-256.",
           "details": {
-            "src/domain.ts#addTodo": "022f7c1c23c772d25f9bc520da4826f292d786a5d48fed69be020027a4b4ffdf",
-            "src/cli-app.ts#runAddCommand": "5e8755f6258b533ead431d10ff2f33daa61d447b3e2cd9ce933725d23f565806",
-            "src/todo-store.ts#TodoStore": "ad2dcdca32006259b47f204da9ef9cb1e1749cfe16bf7600afc1073337a2c912"
+            "src/commands/add.ts": "55e14d2aebf16310f56878dcea6b4eb0366cb39c77a21a01a93d5cee4d45c678",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/add.ts": "eba30ab26981940249ee3d5e062d1f1ae40e20bd4e6c0d9201bfba987a9d9178",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
           },
-          "discharges": [
-            "code.add.bound"
-          ],
-          "contractHash": "f599f383541daebbfc7a50537a6252e0dcf8139edc09890455b953761128530e",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "482712adb1650b174e51143e41ccd1fd14c051daf092b4f2846dba98a541195f"
+          "requirementId": "requirement.code.add.bound",
+          "obligationId": "code.add.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "c787a1675abd163e6d3f16884508518b55c3b7e3edcad53106a5d9e94bca96d6"
         }
       ],
-      "dischargedObligations": [
-        "code.add.bound"
+      "satisfiedRequirements": [
+        "requirement.code.add.bound"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [],
       "assumptions": [],
       "unmodeled": [
-        "Toolchain binary provenance."
+        "Transitive Bun and operating-system binary provenance."
       ],
-      "receiptHash": "4019ef38204884bfb5fce6f4a03a1439dc2834b83781a111bc1fda31e0352e98"
+      "receiptHash": "f17bcd9f28f3c41040a373ce587e99837e502694efe0bde771e239aee9869ba8"
     },
     {
       "capsuleId": "operation.list",
       "kind": "operation",
       "status": "supported",
-      "contractHash": "d59fdf53e24cc2fa22d9e1715173e004a5ec59c53c6cc031bffdd92421a9835b",
-      "childReceiptHashes": [
-        "3b4f9264e1f553365c54e6c2643c3789d5332ae92b607f2f6f3d0e477c8c7c18"
+      "contractHash": "4ece77f60d7d720fa3af860014a3e16ab0468d35992b3f43b9b5980a4503d8d7",
+      "dependencyReceiptHashes": [
+        "6cdff00cfa81301cb808a4bc8b9735a54efb0b084c7f3dd1dc33c78e50507d72"
       ],
       "evidence": [
         {
           "id": "cli-list",
           "status": "supported",
           "summary": "List renders identity and status without writes.",
-          "discharges": [
-            "operation.list.render",
-            "operation.list.no-change"
-          ],
-          "contractHash": "d59fdf53e24cc2fa22d9e1715173e004a5ec59c53c6cc031bffdd92421a9835b",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "7fae17a8ec40493bb518ef5854045044789bd5fb0fdc7f7c3b39148f7d69b645"
+          "requirementId": "requirement.operation.list.persistent-cli",
+          "obligationId": "operation.list.persistent-cli",
+          "projectionHash": "ad2a1329cdc2aa80f859121afea0d68a30c4f2bd9ccf91617e04b98ba43ef2e4",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "operation.list.no-change",
-        "operation.list.render"
+      "satisfiedRequirements": [
+        "requirement.operation.list.persistent-cli"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -270,35 +326,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "f8fe5497d3c4e76acf5b2d4a5dad20e414e3519a864abc70fb093ac2a7757989"
+      "receiptHash": "e732ff02d2053d653297fa5b95951f94e91b8317e097af3384ad510ce989d36a"
     },
     {
       "capsuleId": "module.list-flow",
       "kind": "module",
       "status": "supported",
-      "contractHash": "7aebbd7a1509bbee3478347e4a597415cf80be2bc8dcf493ef515a431668fd48",
-      "childReceiptHashes": [
-        "7d94e3959a1f072c945b0c3f38532d6461635e6a5617341ceca10ab2417fd936"
+      "contractHash": "02d462c9b20c01cdde8955ea788a755cbd6ff02c43c3ff1d704b9a6fc45ef8df",
+      "dependencyReceiptHashes": [
+        "f79f8dff90672457ea8693121247bc4e973efbb19591a70851f03e589000ee7b"
       ],
       "evidence": [
         {
           "id": "effect-boundary",
           "status": "supported",
           "summary": "Only TodoStore possesses filesystem capabilities.",
-          "discharges": [
-            "module.list-flow.interfaces",
-            "module.list-flow.effects"
-          ],
-          "contractHash": "7aebbd7a1509bbee3478347e4a597415cf80be2bc8dcf493ef515a431668fd48",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "9319b1653153e5fd918caf7b1ce3f94a7d5676059367b95cbd7f022959aa9fad"
+          "requirementId": "requirement.module.list-flow.effects",
+          "obligationId": "module.list-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "module.list-flow.effects",
-        "module.list-flow.interfaces"
+      "satisfiedRequirements": [
+        "requirement.module.list-flow.effects"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -309,35 +367,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "3b4f9264e1f553365c54e6c2643c3789d5332ae92b607f2f6f3d0e477c8c7c18"
+      "receiptHash": "6cdff00cfa81301cb808a4bc8b9735a54efb0b084c7f3dd1dc33c78e50507d72"
     },
     {
       "capsuleId": "implementation.list",
       "kind": "implementation",
       "status": "supported",
-      "contractHash": "f0840edd7e7df8ab6f0114eb14014664bdcdb81f94b93c22a34a02a5e8c7fa09",
-      "childReceiptHashes": [
-        "fa48d8962318ad44509b9ee328cce8167cd243fec39863a8a780102f8eb7e976"
+      "contractHash": "0764110f0291ae73104d38b6dbd50885e8053b0a3b4dbc8a49ad9cd295c59616",
+      "dependencyReceiptHashes": [
+        "ac532f32686d08dd1ceb76fe20e51966435b620793627aba5273d51ad1d6f362"
       ],
       "evidence": [
         {
           "id": "finite-list",
           "status": "supported",
           "summary": "List observes without mutation in all 15 bounded states.",
-          "discharges": [
-            "implementation.list.render",
-            "implementation.list.no-change"
-          ],
-          "contractHash": "f0840edd7e7df8ab6f0114eb14014664bdcdb81f94b93c22a34a02a5e8c7fa09",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "fa96120e07af411416a443510f3cfeefbadd092cd1715c3a15018d4d46555e5c"
+          "requirementId": "requirement.implementation.list.bounded-model",
+          "obligationId": "implementation.list.bounded-model",
+          "projectionHash": "edca6ad2c98e1414ebf23e746e27c1ec0a1bbba607b71465ae374db2cfbc6b0e",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "implementation.list.no-change",
-        "implementation.list.render"
+      "satisfiedRequirements": [
+        "requirement.implementation.list.bounded-model"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -347,74 +407,82 @@
       ],
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery.",
-        "States outside the declared finite conformance model."
+        "States beyond three todos."
       ],
-      "receiptHash": "7d94e3959a1f072c945b0c3f38532d6461635e6a5617341ceca10ab2417fd936"
+      "receiptHash": "f79f8dff90672457ea8693121247bc4e973efbb19591a70851f03e589000ee7b"
     },
     {
       "capsuleId": "code.list",
       "kind": "code",
       "status": "supported",
-      "contractHash": "e71228d3781818693ab7401b642e419b94ad7f1ead2760aab2f5891f70f07762",
-      "childReceiptHashes": [],
+      "contractHash": "c390a03eeda8163bae1a7233553b28de45ef92a30e56d077b12a5b7a399dfea8",
+      "dependencyReceiptHashes": [
+        "8a6cd9264a84847dcba83ba720ab21031fae9e6d79f3e31f066eb64664c5c18d"
+      ],
       "evidence": [
         {
           "id": "source-code.list",
           "status": "supported",
-          "summary": "3 source files bound by SHA-256.",
+          "summary": "5 source-closure files bound by SHA-256.",
           "details": {
-            "src/domain.ts#listTodos": "498578ca0b9e05ae646e12bd98ffe602cb080c26cbe8973eac73100722ac2f37",
-            "src/cli-app.ts#runListCommand": "e76b7d605735a43dc7a8df832c9597c458687f92c918c68f075d0a0c4b251627",
-            "src/todo-store.ts#TodoStore": "ad2dcdca32006259b47f204da9ef9cb1e1749cfe16bf7600afc1073337a2c912"
+            "src/commands/list.ts": "14d088c1cd09ae51b5db54e99f72b53ba39a435731068e1cd7ff53624afedb0a",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/list.ts": "2cc01f216a6c1a7b9b368526633a09628ab1a7f77f49201d339276b1cb6c0ea1",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
           },
-          "discharges": [
-            "code.list.bound"
-          ],
-          "contractHash": "e71228d3781818693ab7401b642e419b94ad7f1ead2760aab2f5891f70f07762",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "482712adb1650b174e51143e41ccd1fd14c051daf092b4f2846dba98a541195f"
+          "requirementId": "requirement.code.list.bound",
+          "obligationId": "code.list.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "f9cb9effedb58c06a2a7858b68c05749261f5059b7d2685df1d77fe7e1a00526"
         }
       ],
-      "dischargedObligations": [
-        "code.list.bound"
+      "satisfiedRequirements": [
+        "requirement.code.list.bound"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [],
       "assumptions": [],
       "unmodeled": [
-        "Toolchain binary provenance."
+        "Transitive Bun and operating-system binary provenance."
       ],
-      "receiptHash": "fa48d8962318ad44509b9ee328cce8167cd243fec39863a8a780102f8eb7e976"
+      "receiptHash": "ac532f32686d08dd1ceb76fe20e51966435b620793627aba5273d51ad1d6f362"
     },
     {
       "capsuleId": "operation.complete",
       "kind": "operation",
       "status": "supported",
-      "contractHash": "e2a5cfac0391a1e8fc43c83746cc9cc66a37d372b97f55cd37a75ac9878c51a6",
-      "childReceiptHashes": [
-        "cd3e8b0f3d066c88262b0b53ee1777cf0e7adeadc07a4f546c97058f3eebcd5a"
+      "contractHash": "43327fa80523310ee6087ac6a7f0cd9a6508e71976e491399a3134619475f21e",
+      "dependencyReceiptHashes": [
+        "2eac9230abd26e5b6b8d0c95d51339f7a0051163a2b4d15e218bd4663df9db46"
       ],
       "evidence": [
         {
           "id": "cli-complete",
           "status": "supported",
           "summary": "Complete persists the target and preserves its sibling.",
-          "discharges": [
-            "operation.complete.target",
-            "operation.complete.missing",
-            "operation.complete.locality"
-          ],
-          "contractHash": "e2a5cfac0391a1e8fc43c83746cc9cc66a37d372b97f55cd37a75ac9878c51a6",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "444f88476c832aea961e985b4c08aa15396fed63125be0de0e02db8e859f66ef"
+          "requirementId": "requirement.operation.complete.persistent-cli",
+          "obligationId": "operation.complete.persistent-cli",
+          "projectionHash": "679dbd7e8241b3210380bfd37c90e827f917d544a49016c57c165541403bf758",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "operation.complete.locality",
-        "operation.complete.missing",
-        "operation.complete.target"
+      "satisfiedRequirements": [
+        "requirement.operation.complete.persistent-cli"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -425,35 +493,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "2b6d15c7330e59910537fe2ae4ea47e7632c69a7e6056cab5f5193a4131d451d"
+      "receiptHash": "796c29ab9e04a310b673070b43e5f67c85879a4508fb5e8edb9fd0143c965bc0"
     },
     {
       "capsuleId": "module.complete-flow",
       "kind": "module",
       "status": "supported",
-      "contractHash": "eb77a07ef14875dbac5af3e1c3c73d441e24c64475df0d5809e1e4ee13f5bd90",
-      "childReceiptHashes": [
-        "0518f00a81b938a2444004ace65f8c651f20cb2aa2d2a273a4fb7ce6f944af62"
+      "contractHash": "a4e4be5bd0f660c5cb011272e87e77fbada72c1b7451b60fff53648c35598d63",
+      "dependencyReceiptHashes": [
+        "0de6e9e89e1078807da84922c9d0e24b33fd60d13b010238cc3a9e9bac101f8c"
       ],
       "evidence": [
         {
           "id": "effect-boundary",
           "status": "supported",
           "summary": "Only TodoStore possesses filesystem capabilities.",
-          "discharges": [
-            "module.complete-flow.interfaces",
-            "module.complete-flow.effects"
-          ],
-          "contractHash": "eb77a07ef14875dbac5af3e1c3c73d441e24c64475df0d5809e1e4ee13f5bd90",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "9319b1653153e5fd918caf7b1ce3f94a7d5676059367b95cbd7f022959aa9fad"
+          "requirementId": "requirement.module.complete-flow.effects",
+          "obligationId": "module.complete-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "module.complete-flow.effects",
-        "module.complete-flow.interfaces"
+      "satisfiedRequirements": [
+        "requirement.module.complete-flow.effects"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -464,37 +534,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "cd3e8b0f3d066c88262b0b53ee1777cf0e7adeadc07a4f546c97058f3eebcd5a"
+      "receiptHash": "2eac9230abd26e5b6b8d0c95d51339f7a0051163a2b4d15e218bd4663df9db46"
     },
     {
       "capsuleId": "implementation.complete",
       "kind": "implementation",
       "status": "supported",
-      "contractHash": "df27adb1e253f9daa3661dd1ba7e36728339b0fac0cae3f9b03563d64da8695f",
-      "childReceiptHashes": [
-        "8585568cb3efeeadff73d6b41db6e38e96ad761e890178108697176f2df3787e"
+      "contractHash": "8330f7d551086e4161599c9c948d33a2184425315d637c1c0891c9e106283df5",
+      "dependencyReceiptHashes": [
+        "ef44c78a801138d66b844afaa40058a49ed8deb132b567853d2697b1958ed306"
       ],
       "evidence": [
         {
           "id": "finite-complete",
           "status": "supported",
           "summary": "Complete matches the contract for all 49 bounded state-target pairs.",
-          "discharges": [
-            "implementation.complete.target",
-            "implementation.complete.missing",
-            "implementation.complete.locality"
-          ],
-          "contractHash": "df27adb1e253f9daa3661dd1ba7e36728339b0fac0cae3f9b03563d64da8695f",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "925721f587da9e8355dd811d3d38d86fe50051c172edded92b6a9bb362091bde"
+          "requirementId": "requirement.implementation.complete.bounded-model",
+          "obligationId": "implementation.complete.bounded-model",
+          "projectionHash": "306261ec961e31492d1ae9b27b7640e6e10599466c598bd3d49bcef3ca3445c5",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "implementation.complete.locality",
-        "implementation.complete.missing",
-        "implementation.complete.target"
+      "satisfiedRequirements": [
+        "requirement.implementation.complete.bounded-model"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -504,76 +574,82 @@
       ],
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery.",
-        "States outside the declared finite conformance model."
+        "States beyond three todos."
       ],
-      "receiptHash": "0518f00a81b938a2444004ace65f8c651f20cb2aa2d2a273a4fb7ce6f944af62"
+      "receiptHash": "0de6e9e89e1078807da84922c9d0e24b33fd60d13b010238cc3a9e9bac101f8c"
     },
     {
       "capsuleId": "code.complete",
       "kind": "code",
       "status": "supported",
-      "contractHash": "36c08bac0b279a8aa6a6658c9ff6c9f9bebdf66df1fb1a4ef19b52402e0b0cba",
-      "childReceiptHashes": [],
+      "contractHash": "a266d4636d7156a31e5b12a7955f4583c95e364813dcb8818603a2d76d1b748c",
+      "dependencyReceiptHashes": [
+        "8a6cd9264a84847dcba83ba720ab21031fae9e6d79f3e31f066eb64664c5c18d"
+      ],
       "evidence": [
         {
           "id": "source-code.complete",
           "status": "supported",
-          "summary": "3 source files bound by SHA-256.",
+          "summary": "5 source-closure files bound by SHA-256.",
           "details": {
-            "src/domain.ts#completeTodo": "62ef116ac8c9a3b5d4b1a8d032f12d5d1002a2f3fcb557bb0fdbdb942789c99e",
-            "src/cli-app.ts#runCompleteCommand": "9cadce6b773c7139883daa1603aa3b0487b23fcfdf0a5d72f1ced37eaab925d3",
-            "src/todo-store.ts#TodoStore": "ad2dcdca32006259b47f204da9ef9cb1e1749cfe16bf7600afc1073337a2c912"
+            "src/commands/complete.ts": "28028aeb5c4e0e9d4e54bf0254ce73fe85e40f33ea79c6bd54ca5b146169c3cd",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/complete.ts": "df9473130815dd36b561bf51c95a36e2c2393bdf35e8a6f08a6e201f9727aee5",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
           },
-          "discharges": [
-            "code.complete.bound"
-          ],
-          "contractHash": "36c08bac0b279a8aa6a6658c9ff6c9f9bebdf66df1fb1a4ef19b52402e0b0cba",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "482712adb1650b174e51143e41ccd1fd14c051daf092b4f2846dba98a541195f"
+          "requirementId": "requirement.code.complete.bound",
+          "obligationId": "code.complete.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "948c5c810f95737cb2074a2d23d12984658890ac813e9a87d4f48e7ab95fa9b7"
         }
       ],
-      "dischargedObligations": [
-        "code.complete.bound"
+      "satisfiedRequirements": [
+        "requirement.code.complete.bound"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [],
       "assumptions": [],
       "unmodeled": [
-        "Toolchain binary provenance."
+        "Transitive Bun and operating-system binary provenance."
       ],
-      "receiptHash": "8585568cb3efeeadff73d6b41db6e38e96ad761e890178108697176f2df3787e"
+      "receiptHash": "ef44c78a801138d66b844afaa40058a49ed8deb132b567853d2697b1958ed306"
     },
     {
       "capsuleId": "operation.rename",
       "kind": "operation",
       "status": "supported",
-      "contractHash": "b4ae488d9536ca45b351d105d31002c070181908b7b955b1cc07308655007bc5",
-      "childReceiptHashes": [
-        "955a6123cd03760c1a25bc0efa59e0cbb0c62cad41a6325ef23ac3cb3e72010e"
+      "contractHash": "1ddf86f73a1a9059fe9a110bb07a68b66661c83a03fce9810d9fe192ddd8b9a0",
+      "dependencyReceiptHashes": [
+        "56f60cc0fd549f7c2dab887ef6699613612fb144296c0aa1840193f5816a43a1"
       ],
       "evidence": [
         {
           "id": "cli-rename",
           "status": "supported",
           "summary": "Rename persists text while preserving identity, status, and sibling.",
-          "discharges": [
-            "operation.rename.target",
-            "operation.rename.identity-status",
-            "operation.rename.missing",
-            "operation.rename.locality"
-          ],
-          "contractHash": "b4ae488d9536ca45b351d105d31002c070181908b7b955b1cc07308655007bc5",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "68e9af99e044f92c6ed9e6e14d3fae774ca4db583f684600e47559b9f5ce13a2"
+          "requirementId": "requirement.operation.rename.persistent-cli",
+          "obligationId": "operation.rename.persistent-cli",
+          "projectionHash": "dc08ea32d01690d9af5f3b0b64486a420b4b4ac5f93f1c3ba3612b7898bdd531",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "operation.rename.identity-status",
-        "operation.rename.locality",
-        "operation.rename.missing",
-        "operation.rename.target"
+      "satisfiedRequirements": [
+        "requirement.operation.rename.persistent-cli"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -584,35 +660,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "58d0c8eb469d002cfbe3ed835eef04a46295fa5cb1ab593de3728b47dd36f290"
+      "receiptHash": "1476995c16c868eb83c354f217243bf9ae59b4531fd533d51620a190af171569"
     },
     {
       "capsuleId": "module.rename-flow",
       "kind": "module",
       "status": "supported",
-      "contractHash": "6c7e6393e67ca516e66a95c431eccbdca919ac8867bc0cf4b9672b7f02be4e5b",
-      "childReceiptHashes": [
-        "4908019917ce009b962881b657a7ec3d97b89c94463b9fcc011d0395679178b7"
+      "contractHash": "e2a05d18b0d7619e776c5bd83e5f21903e4ee82b45079ce84ee764d796ade41c",
+      "dependencyReceiptHashes": [
+        "ea7e4a6ab9d092bed23a1524b7e51b44f600d9fe762a97d1902fb992d87de122"
       ],
       "evidence": [
         {
           "id": "effect-boundary",
           "status": "supported",
           "summary": "Only TodoStore possesses filesystem capabilities.",
-          "discharges": [
-            "module.rename-flow.interfaces",
-            "module.rename-flow.effects"
-          ],
-          "contractHash": "6c7e6393e67ca516e66a95c431eccbdca919ac8867bc0cf4b9672b7f02be4e5b",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "9319b1653153e5fd918caf7b1ce3f94a7d5676059367b95cbd7f022959aa9fad"
+          "requirementId": "requirement.module.rename-flow.effects",
+          "obligationId": "module.rename-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "module.rename-flow.effects",
-        "module.rename-flow.interfaces"
+      "satisfiedRequirements": [
+        "requirement.module.rename-flow.effects"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -623,39 +701,37 @@
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery."
       ],
-      "receiptHash": "955a6123cd03760c1a25bc0efa59e0cbb0c62cad41a6325ef23ac3cb3e72010e"
+      "receiptHash": "56f60cc0fd549f7c2dab887ef6699613612fb144296c0aa1840193f5816a43a1"
     },
     {
       "capsuleId": "implementation.rename",
       "kind": "implementation",
       "status": "supported",
-      "contractHash": "fba9ee3ace1ed89ff2522d707bdf99829d466f3df13b12e09bb06ff4449e3f59",
-      "childReceiptHashes": [
-        "f24176882f5717c7e1a99c239ab4b00acde6eb1a5bae85ce1f30c83d45e51aac"
+      "contractHash": "f2e3e3fe4ebf29e7e79e094fec8df088d0ad8d529eaa7e924d26e818a8cfbfa2",
+      "dependencyReceiptHashes": [
+        "c319cb0405c1382b84a57d02ee6296da3a8bbcf0e8c1994010f0d60d6aa47332"
       ],
       "evidence": [
         {
           "id": "finite-rename",
           "status": "supported",
           "summary": "Rename matches the contract for all 49 bounded state-target pairs.",
-          "discharges": [
-            "implementation.rename.target",
-            "implementation.rename.identity-status",
-            "implementation.rename.missing",
-            "implementation.rename.locality"
-          ],
-          "contractHash": "fba9ee3ace1ed89ff2522d707bdf99829d466f3df13b12e09bb06ff4449e3f59",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "79379bc2335a35700aa4e673b5a5d44d346ccfb089c5424789ce377591ae8b82"
+          "requirementId": "requirement.implementation.rename.bounded-model",
+          "obligationId": "implementation.rename.bounded-model",
+          "projectionHash": "152dbc2225cfbef43635e36af9de44c92e4df6ac35cf465661097d48929f6c6d",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
         }
       ],
-      "dischargedObligations": [
-        "implementation.rename.identity-status",
-        "implementation.rename.locality",
-        "implementation.rename.missing",
-        "implementation.rename.target"
+      "satisfiedRequirements": [
+        "requirement.implementation.rename.bounded-model"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [
         "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
       ],
@@ -665,44 +741,96 @@
       ],
       "unmodeled": [
         "Multiple users, synchronization, concurrency, and corruption recovery.",
-        "States outside the declared finite conformance model."
+        "States beyond three todos."
       ],
-      "receiptHash": "4908019917ce009b962881b657a7ec3d97b89c94463b9fcc011d0395679178b7"
+      "receiptHash": "ea7e4a6ab9d092bed23a1524b7e51b44f600d9fe762a97d1902fb992d87de122"
     },
     {
       "capsuleId": "code.rename",
       "kind": "code",
       "status": "supported",
-      "contractHash": "8e9acf042ada9bd600ff363a80b4f7135cce9d775357d4566b66d3395c3a5db1",
-      "childReceiptHashes": [],
+      "contractHash": "ba251b3bde9ebb9672dcb32545add9329103fbad3131b46b37ea01aca1c6b17a",
+      "dependencyReceiptHashes": [
+        "8a6cd9264a84847dcba83ba720ab21031fae9e6d79f3e31f066eb64664c5c18d"
+      ],
       "evidence": [
         {
           "id": "source-code.rename",
           "status": "supported",
-          "summary": "3 source files bound by SHA-256.",
+          "summary": "5 source-closure files bound by SHA-256.",
           "details": {
-            "src/domain.ts#renameTodo": "2e717445a7f447851437ba8ca679278c4febdecf7f66747fac0d9f62050f5c76",
-            "src/cli-app.ts#runRenameCommand": "f45c18736b7093aca33895bf9cf32149bdd74caab50ea9d1f3e5d3afc8e7bf5e",
-            "src/todo-store.ts#TodoStore": "ad2dcdca32006259b47f204da9ef9cb1e1749cfe16bf7600afc1073337a2c912"
+            "src/commands/rename.ts": "4c6b810c3461701ba46931d111cdf126682f54597dca3fa86bfeabbbd02394b4",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/rename.ts": "746d0561042c5ad1692888b9866ba8511e97eab19212ae9799f9ea276bd15e7d",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
           },
-          "discharges": [
-            "code.rename.bound"
-          ],
-          "contractHash": "8e9acf042ada9bd600ff363a80b4f7135cce9d775357d4566b66d3395c3a5db1",
-          "producerIdentity": "bun@1.2.17",
-          "producerHash": "482712adb1650b174e51143e41ccd1fd14c051daf092b4f2846dba98a541195f"
+          "requirementId": "requirement.code.rename.bound",
+          "obligationId": "code.rename.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "26a21b6f57bb4c39258b49d9f1b9fc6a9a84c98d8305554cd894ca1496fb3715"
         }
       ],
-      "dischargedObligations": [
-        "code.rename.bound"
+      "satisfiedRequirements": [
+        "requirement.code.rename.bound"
       ],
-      "unmetObligations": [],
+      "unmetRequirements": [],
+      "trustFailures": [],
       "policyHashes": [],
       "assumptions": [],
       "unmodeled": [
-        "Toolchain binary provenance."
+        "Transitive Bun and operating-system binary provenance."
       ],
-      "receiptHash": "f24176882f5717c7e1a99c239ab4b00acde6eb1a5bae85ce1f30c83d45e51aac"
+      "receiptHash": "c319cb0405c1382b84a57d02ee6296da3a8bbcf0e8c1994010f0d60d6aa47332"
+    },
+    {
+      "capsuleId": "code.persistence",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "f10f3d70d61264ac7336c56fe38ec887f73fdfc4d7d6f6ab9e6c6d792aab3ff7",
+      "dependencyReceiptHashes": [],
+      "evidence": [
+        {
+          "id": "source-code.persistence",
+          "status": "supported",
+          "summary": "2 source-closure files bound by SHA-256.",
+          "details": {
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.code.persistence.bound",
+          "obligationId": "code.persistence.bound",
+          "projectionHash": "be9811392811d4d2881af6cd1292e750db768f9fae2b4e5b69801f4a4fd09dfd",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+          "subjectHash": "5a925b21a5006d20eee06431ae04eacb80b212c35e8ae7373da6f326b9506b73"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.code.persistence.bound"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "Crash consistency beyond atomic rename."
+      ],
+      "receiptHash": "8a6cd9264a84847dcba83ba720ab21031fae9e6d79f3e31f066eb64664c5c18d"
     }
   ]
 }

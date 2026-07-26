@@ -1,31 +1,27 @@
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { createHash } from "node:crypto";
 import {
-  capsuleContractHash,
   hash,
+  obligationProjectionHash,
+  type AuthorityLock,
   type Capsule,
   type Evidence,
   type Policy,
+  type VerificationContext,
 } from "./contract.ts";
 import { hierarchy, policies } from "./hierarchy.ts";
 import {
-  addTodo,
-  completeTodo,
-  listTodos,
-  renameTodo,
   type CompleteResult,
   type RenameResult,
   type TodoState,
-} from "./src/domain.ts";
-import {
-  runAddCommand,
-  runCli,
-  runCompleteCommand,
-  runListCommand,
-  runRenameCommand,
-} from "./src/cli-app.ts";
+} from "./src/model.ts";
+import { addTodo } from "./src/operations/add.ts";
+import { completeTodo } from "./src/operations/complete.ts";
+import { listTodos } from "./src/operations/list.ts";
+import { renameTodo } from "./src/operations/rename.ts";
+import { runCli } from "./src/cli-app.ts";
 import { TodoStore } from "./src/todo-store.ts";
 
 type CompleteCandidate = (state: TodoState, id: number) => CompleteResult;
@@ -34,14 +30,7 @@ type RenameCandidate = (
   id: number,
   input: string,
 ) => RenameResult;
-type UnboundEvidence = Omit<
-  Evidence,
-  "contractHash" | "producerHash" | "producerIdentity" | "discharges"
->;
-
-export type CollectEvidenceOptions = {
-  symbolOverrides?: Record<string, string>;
-};
+type CheckResult = Pick<Evidence, "id" | "status" | "summary" | "details">;
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -69,7 +58,7 @@ function supported(
   id: string,
   summary: string,
   details?: unknown,
-): UnboundEvidence {
+): CheckResult {
   return { id, status: "supported", summary, details };
 }
 
@@ -77,11 +66,11 @@ function violated(
   id: string,
   summary: string,
   details: unknown,
-): UnboundEvidence {
+): CheckResult {
   return { id, status: "violated", summary, details };
 }
 
-export function checkAdd(): UnboundEvidence {
+export function checkAdd(): CheckResult {
   for (const state of boundedStates()) {
     const before = clone(state);
     const result = addTodo(state, " new task ");
@@ -108,7 +97,7 @@ export function checkAdd(): UnboundEvidence {
   );
 }
 
-export function checkList(): UnboundEvidence {
+export function checkList(): CheckResult {
   for (const state of boundedStates()) {
     const before = clone(state);
     const observed = listTodos(state);
@@ -131,7 +120,7 @@ export function checkList(): UnboundEvidence {
 
 export function checkComplete(
   candidate: CompleteCandidate = completeTodo,
-): UnboundEvidence {
+): CheckResult {
   for (const state of boundedStates()) {
     const targets = [...state.todos.map((todo) => todo.id), state.nextId + 10];
     for (const id of targets) {
@@ -167,7 +156,7 @@ export function checkComplete(
 
 export function checkRename(
   candidate: RenameCandidate = renameTodo,
-): UnboundEvidence {
+): CheckResult {
   for (const state of boundedStates()) {
     const targets = [...state.todos.map((todo) => todo.id), state.nextId + 10];
     for (const id of targets) {
@@ -212,7 +201,7 @@ async function withStatePath<T>(
   }
 }
 
-export async function checkCliAdd(): Promise<UnboundEvidence> {
+export async function checkCliAdd(): Promise<CheckResult> {
   return withStatePath(async (statePath) => {
     const output: string[] = [];
     const exitCode = await runCli(["add", "buy", "milk"], {
@@ -232,7 +221,7 @@ export async function checkCliAdd(): Promise<UnboundEvidence> {
   });
 }
 
-export async function checkCliList(): Promise<UnboundEvidence> {
+export async function checkCliList(): Promise<CheckResult> {
   return withStatePath(async (statePath) => {
     const store = new TodoStore(statePath);
     const state: TodoState = {
@@ -262,7 +251,7 @@ export async function checkCliList(): Promise<UnboundEvidence> {
   });
 }
 
-export async function checkCliComplete(): Promise<UnboundEvidence> {
+export async function checkCliComplete(): Promise<CheckResult> {
   return withStatePath(async (statePath) => {
     const store = new TodoStore(statePath);
     const state: TodoState = {
@@ -296,7 +285,7 @@ export async function checkCliComplete(): Promise<UnboundEvidence> {
   });
 }
 
-export async function checkCliRename(): Promise<UnboundEvidence> {
+export async function checkCliRename(): Promise<CheckResult> {
   return withStatePath(async (statePath) => {
     const store = new TodoStore(statePath);
     const state: TodoState = {
@@ -334,9 +323,9 @@ export async function checkCliRename(): Promise<UnboundEvidence> {
 
 export async function checkEffectBoundary(
   root: string,
-): Promise<UnboundEvidence> {
+): Promise<CheckResult> {
   const src = join(root, "src");
-  const files = (await readdir(src))
+  const files = (await readdir(src, { recursive: true }))
     .filter((file) => file.endsWith(".ts"))
     .sort();
   const violations: string[] = [];
@@ -364,113 +353,199 @@ export async function checkEffectBoundary(
 async function sourceEvidence(
   root: string,
   capsule: Capsule,
-  overrides: Record<string, string>,
-): Promise<UnboundEvidence> {
-  const bindings = capsule.sourceBindings ?? [];
-  const digests: Record<string, string> = {};
-  const symbols: Record<string, string> = {
-    "src/cli-app.ts#runAddCommand": runAddCommand.toString(),
-    "src/cli-app.ts#runCli": runCli.toString(),
-    "src/cli-app.ts#runCompleteCommand": runCompleteCommand.toString(),
-    "src/cli-app.ts#runListCommand": runListCommand.toString(),
-    "src/cli-app.ts#runRenameCommand": runRenameCommand.toString(),
-    "src/domain.ts#addTodo": addTodo.toString(),
-    "src/domain.ts#completeTodo": completeTodo.toString(),
-    "src/domain.ts#listTodos": listTodos.toString(),
-    "src/domain.ts#renameTodo": renameTodo.toString(),
-    "src/todo-store.ts#TodoStore": TodoStore.toString(),
-    ...overrides,
-  };
-  for (const binding of bindings) {
-    const identity = binding.symbol
-      ? `${binding.path}#${binding.symbol}`
-      : binding.path;
-    if (binding.symbol) {
-      const source = symbols[identity];
-      if (!source) throw new Error(`Missing source symbol ${identity}`);
-      digests[identity] = createHash("sha256").update(source).digest("hex");
-    } else {
-      digests[identity] = createHash("sha256")
-        .update(await readFile(join(root, binding.path)))
-        .digest("hex");
-    }
-  }
+): Promise<CheckResult> {
+  const digests = await sourceDigests(root, capsule);
   return supported(
     `source-${capsule.id}`,
-    `${bindings.length} source files bound by SHA-256.`,
+    `${Object.keys(digests).length} source-closure files bound by SHA-256.`,
     digests,
   );
 }
 
-function evidenceProducerHash(id: string): string {
-  const producers: Record<string, unknown[]> = {
-    "finite-add": [checkAdd, boundedStates, clone, supported, violated],
-    "finite-list": [checkList, boundedStates, clone, supported, violated],
-    "finite-complete": [checkComplete, boundedStates, clone, supported, violated],
-    "finite-rename": [checkRename, boundedStates, clone, supported, violated],
-    "cli-add": [checkCliAdd, withStatePath, supported, violated],
-    "cli-list": [checkCliList, withStatePath, supported, violated],
-    "cli-complete": [checkCliComplete, withStatePath, supported, violated],
-    "cli-rename": [checkCliRename, withStatePath, supported, violated],
-    "effect-boundary": [checkEffectBoundary, supported, violated],
+export async function loadAuthority(root: string): Promise<AuthorityLock> {
+  return JSON.parse(
+    await readFile(join(root, "authority-lock.json"), "utf8"),
+  ) as AuthorityLock;
+}
+
+export async function verificationContext(
+  root: string,
+  authority?: AuthorityLock,
+): Promise<VerificationContext> {
+  const resolvedAuthority = authority ?? (await loadAuthority(root));
+  const observedSubjects: Record<string, string> = {};
+  for (const capsule of hierarchy.filter((item) => item.sourceBindings?.length)) {
+    const subjectHash = await sourceSubjectHash(root, capsule);
+    for (const obligation of capsule.guarantees) {
+      for (const requirement of obligation.requirements) {
+        if (requirement.kind === "source-binding") {
+          observedSubjects[requirement.id] = subjectHash;
+        }
+      }
+    }
+  }
+  return {
+    authority: resolvedAuthority,
+    observedVerifierHash: createHash("sha256")
+      .update(await readFile(join(root, "contract.ts")))
+      .digest("hex"),
+    observedSubjects,
   };
-  const selected = id.startsWith("source-")
-    ? [sourceEvidence]
-    : producers[id];
-  if (!selected) throw new Error(`No producer registered for ${id}`);
-  return hash(selected.map((producer) => String(producer)));
+}
+
+async function sourceSubjectHash(
+  root: string,
+  capsule: Capsule,
+): Promise<string> {
+  return hash(await sourceDigests(root, capsule));
+}
+
+async function sourceDigests(
+  root: string,
+  capsule: Capsule,
+): Promise<Record<string, string>> {
+  const digests: Record<string, string> = {};
+  const pending = (capsule.sourceBindings ?? []).map((item) => item.path);
+  while (pending.length > 0) {
+    const path = pending.pop();
+    if (!path || digests[path]) continue;
+    const absolutePath = join(root, path);
+    const source = await readFile(absolutePath, "utf8");
+    digests[path] = createHash("sha256").update(source).digest("hex");
+    for (const match of source.matchAll(
+      /(?:from\s+|import\s*)["'](\.[^"']+)["']/g,
+    )) {
+      const specifier = match[1];
+      if (!specifier) continue;
+      const imported = join(dirname(absolutePath), specifier);
+      const withExtension = imported.endsWith(".ts")
+        ? imported
+        : `${imported}.ts`;
+      pending.push(relative(root, withExtension));
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(digests).sort(([left], [right]) =>
+      left.localeCompare(right),
+    ),
+  );
+}
+
+function bindEvidence(
+  capsule: Capsule,
+  obligationId: string,
+  result: CheckResult,
+  producerHash: string,
+  subjectHash: string = producerHash,
+): Evidence {
+  const obligation = capsule.guarantees.find((item) => item.id === obligationId);
+  if (!obligation) throw new Error(`Unknown obligation ${obligationId}`);
+  const requirement = obligation.requirements[0];
+  if (!requirement) throw new Error(`No requirement for ${obligationId}`);
+  return {
+    ...result,
+    requirementId: requirement.id,
+    obligationId,
+    projectionHash: obligationProjectionHash(obligation),
+    kind: requirement.kind,
+    adapter: requirement.adapter,
+    assurance: requirement.minimumAssurance,
+    producerId: requirement.producerId,
+    producerHash,
+    subjectHash,
+  };
 }
 
 export async function collectEvidence(
   root: string,
+  authority?: AuthorityLock,
   capsules: Capsule[] = hierarchy,
-  policySet: Policy[] = policies,
-  options: CollectEvidenceOptions = {},
+  _policySet: Policy[] = policies,
 ): Promise<Map<string, Evidence[]>> {
-  const effectBoundary = await checkEffectBoundary(root);
-  const unbound = new Map<string, UnboundEvidence[]>([
-    ["implementation.add", [checkAdd()]],
-    ["implementation.list", [checkList()]],
-    ["implementation.complete", [checkComplete()]],
-    ["implementation.rename", [checkRename()]],
-    ["operation.add", [await checkCliAdd()]],
-    ["operation.list", [await checkCliList()]],
-    ["operation.complete", [await checkCliComplete()]],
-    ["operation.rename", [await checkCliRename()]],
-    ["module.add-flow", [effectBoundary]],
-    ["module.list-flow", [effectBoundary]],
-    ["module.complete-flow", [effectBoundary]],
-    ["module.rename-flow", [effectBoundary]],
-  ]);
-  for (const capsule of capsules.filter(
-    (item) => (item.sourceBindings?.length ?? 0) > 0,
-  )) {
-    const existing = unbound.get(capsule.id) ?? [];
-    unbound.set(capsule.id, [
-      ...existing,
-      await sourceEvidence(root, capsule, options.symbolOverrides ?? {}),
+  const resolvedAuthority = authority ?? (await loadAuthority(root));
+  const producerSourceHash = createHash("sha256")
+    .update(await readFile(join(root, "conformance.ts")))
+    .digest("hex");
+  const byId = new Map(capsules.map((capsule) => [capsule.id, capsule]));
+  const evidence = new Map<string, Evidence[]>();
+  const add = (
+    capsuleId: string,
+    obligationId: string,
+    result: CheckResult,
+    subjectHash?: string,
+  ) => {
+    const capsule = byId.get(capsuleId);
+    if (!capsule) throw new Error(`Unknown capsule ${capsuleId}`);
+    const producerId =
+      capsule.guarantees
+        .find((item) => item.id === obligationId)
+        ?.requirements[0]?.producerId ?? "";
+    const producerHash =
+      producerId === "authority.contract-owner"
+        ? resolvedAuthority.trustedProducers[producerId] ?? ""
+        : producerSourceHash;
+    evidence.set(capsuleId, [
+      ...(evidence.get(capsuleId) ?? []),
+      bindEvidence(capsule, obligationId, result, producerHash, subjectHash),
     ]);
+  };
+
+  for (const capsule of capsules) {
+    for (const guarantee of capsule.guarantees) {
+      if (guarantee.requirements[0]?.kind === "approval") {
+        add(
+          capsule.id,
+          guarantee.id,
+          supported(
+            `approval-${guarantee.id}`,
+            `Approved by ${resolvedAuthority.approvedBy} in the authority lock.`,
+          ),
+        );
+      }
+    }
   }
-  return new Map(
-    [...unbound].map(([capsuleId, items]) => {
-      const capsule = capsules.find((candidate) => candidate.id === capsuleId);
-      if (!capsule) throw new Error(`Evidence targets unknown ${capsuleId}`);
-      return [
-        capsuleId,
-        items.map((item) => ({
-          ...item,
-          discharges:
-            capsule.id === "capability.manage-todos"
-              ? ["capability.manage-todos.dispatch"]
-              : capsule.guarantees.map((guarantee) => guarantee.id),
-          contractHash: capsuleContractHash(capsule, policySet),
-          producerIdentity: `bun@${
-            (process.versions as Record<string, string | undefined>).bun ??
-            "unknown"
-          }`,
-          producerHash: evidenceProducerHash(item.id),
-        })),
-      ];
-    }),
-  );
+
+  const modelChecks = {
+    add: checkAdd(),
+    list: checkList(),
+    complete: checkComplete(),
+    rename: checkRename(),
+  };
+  const cliChecks = {
+    add: await checkCliAdd(),
+    list: await checkCliList(),
+    complete: await checkCliComplete(),
+    rename: await checkCliRename(),
+  };
+  const effectBoundary = await checkEffectBoundary(root);
+  for (const name of ["add", "list", "complete", "rename"] as const) {
+    add(
+      `implementation.${name}`,
+      `implementation.${name}.bounded-model`,
+      modelChecks[name],
+    );
+    add(
+      `operation.${name}`,
+      `operation.${name}.persistent-cli`,
+      cliChecks[name],
+    );
+    add(
+      `module.${name}-flow`,
+      `module.${name}-flow.effects`,
+      effectBoundary,
+    );
+  }
+  for (const capsule of capsules.filter((item) => item.sourceBindings?.length)) {
+    for (const obligation of capsule.guarantees.filter(
+      (item) => item.requirements[0]?.kind === "source-binding",
+    )) {
+      add(
+        capsule.id,
+        obligation.id,
+        await sourceEvidence(root, capsule),
+        await sourceSubjectHash(root, capsule),
+      );
+    }
+  }
+  return evidence;
 }

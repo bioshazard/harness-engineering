@@ -1,28 +1,16 @@
-# Formalism-managed todo CLI
+# Contract-managed todo CLI
 
-This greenfield probe realizes one approved product claim through the complete
-contract hierarchy and into Bun TypeScript code.
+Greenfield Bun TypeScript probe of the complete contract DAG.
 
 ```text
-product
-  -> capability
-    -> operation
-      -> module
-        -> implementation
-          -> code
+product -> capability -> operations -> modules -> implementations -> code
+                                                        \-> shared persistence
 ```
 
-The hierarchy is executable data in [`hierarchy.ts`](./hierarchy.ts). Each
-capsule references shared policy and declares authority, stable obligations,
-parent discharges, implementation freedom, required evidence, and local
-exclusions.
-
-## Product claim
-
-> A single local user can record tasks, inspect them across CLI invocations,
-> correct task text, and mark exactly one selected task complete.
-
-Every task has a stable identity. An operation never changes an unrelated task.
+[`hierarchy.ts`](./hierarchy.ts) declares obligations as typed projections.
+This probe realizes state-transition, interface, source-graph, and
+human-approval shapes. The realizations are TypeScript; another contract can
+use TLA+, Alloy, OpenAPI, or another suitable adapter for the same meta-shapes.
 
 ## Run
 
@@ -33,12 +21,6 @@ bun run todo -- list
 bun run todo -- done 1
 ```
 
-Set `TODO_FILE` to select a state file.
-
-```bash
-TODO_FILE=/tmp/todos.json bun run todo -- list
-```
-
 ## Verify
 
 ```bash
@@ -47,40 +29,38 @@ bun test
 bun run check
 ```
 
-`check`:
+The pure verifier in [`contract.ts`](./contract.ts) checks:
 
-1. checks finite operation models;
-2. exercises each CLI operation against isolated persistent state;
-3. checks that filesystem authority remains in `TodoStore`;
-4. binds code capsules to operation-specific source-symbol hashes;
-5. composes receipts from code to the product claim; and
-6. confirms that complete-all and rename-new-identity mutants are rejected.
+- the authority-approved contract root;
+- the pinned verifier and evidence producers;
+- exact obligation, projection, adapter, and assurance matches;
+- current source-realization hashes;
+- all DAG dependencies; and
+- distinct `supported`, `violated`, `unknown`, and `out_of_scope` results.
 
-It writes the inspectable receipt bundle to
-[`receipts/latest.json`](./receipts/latest.json).
+[`conformance.ts`](./conformance.ts) is an untrusted evidence generator. It
+enumerates bounded operation models, runs persistent CLI checks, inspects the
+effect boundary, and hashes each declared file plus recursive relative imports.
+It cannot select which obligations its results satisfy.
 
-## Progressive correction
+[`authority-lock.json`](./authority-lock.json) represents protected owner/CI
+control. In a real repository, the agent that edits product code must not also
+control this lock. If one actor controls code, evidence, verifier, and lock,
+receipts are only self-attestation.
 
-Each receipt includes policy and contract hashes, operation-specific
-evidence-producer identity and hashes, discharged and unmet obligations, and
-child receipt hashes. Evidence for an earlier contract becomes `unknown`.
-Missing obligation coverage also becomes `unknown`.
+## Adversarial properties
 
-Changing one contract invalidates its receipt and every ancestor. A simulated
-rename-only symbol revision changes the rename path and its ancestors while
-add, list, and complete receipts remain stable.
+Tests demonstrate:
 
-[`rename-progression.md`](./rename-progression.md) records one top-down change
-through every hierarchy level and reflects on the receipt over-invalidation it
-exposed.
+- prose cannot relabel normative projections;
+- projection changes stale evidence and approval;
+- descendants cannot self-discharge parents;
+- required evidence and assurance are enforced;
+- untrusted producers and verifier revisions become `unknown`;
+- `out_of_scope` propagates distinctly; and
+- stale dispatch evidence is detected while operation receipts remain local.
 
-## Boundary
-
-The exhaustive checks cover a declared finite model of zero to three todos.
-The CLI checks cover isolated local filesystem executions. The proof does not
-cover concurrent users, external corruption, unavailable storage, or arbitrary
-states outside the model.
-
-This proves the hierarchy, delegation boundary, conformance traversal, and
-receipt mechanics. It does not prove that an agent can always derive the right
-hierarchy from conversation.
+The receipt means **supported relative to the approved contract**. It does not
+prove that humans encoded every relevant concern. The finite transition models
+cover zero to three todos; concurrency, corruption, and larger states remain
+excluded.

@@ -17,7 +17,7 @@ same authority and effect boundaries.
 
 ## Composition
 
-Capsules form a hierarchy.
+Capsules form a contract DAG with hierarchical navigation views.
 
 ```text
 product contract
@@ -41,8 +41,8 @@ known exclusions
 receipt
 ```
 
-A parent consumes a child guarantee. It does not need to inspect the child
-implementation when the child receipt meets the required assurance level.
+A parent depends on child receipts. Dependency alone does not prove refinement.
+The parent needs exact evidence or an independently checked refinement claim.
 
 ```text
 child assumptions + evidence

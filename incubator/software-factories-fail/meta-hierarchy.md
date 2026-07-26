@@ -4,8 +4,8 @@
 
 ## Core claim
 
-The contract hierarchy is independent of the tools used to establish its
-claims.
+The contract DAG is independent of the tools used to realize its projection
+shapes.
 
 ```text
 product
@@ -16,11 +16,11 @@ product
           -> code
 ```
 
-Each capsule declares:
+The levels are hierarchical views over a DAG. Each capsule declares:
 
 ```text
 identity
-parent obligations
+dependencies
 assumptions
 authority
 guarantees
@@ -34,17 +34,18 @@ Authority flows downward. Evidence flows upward.
 
 ## Obligations
 
-Each guarantee has a stable obligation identity. A child guarantee or evidence
-item must state which parent obligation it discharges.
+Each guarantee has a stable obligation identity and normative typed projection.
+An exact evidence requirement names its adapter, producer, and assurance floor.
 
 ```text
-parent obligation
-  <- child guarantee
-  <- evidence claim
-  <- scoped result
+obligation projection
+  <- exact evidence requirement
+  <- scoped adapter result
 ```
 
-A capsule is supported only when every required obligation is discharged.
+A capsule is supported only when every exact requirement is satisfied and every
+dependency receipt is supported. Dependency is not implication: a child cannot
+self-assert that it discharges a parent.
 `Violated`, `unknown`, and `out of scope` remain distinct results.
 
 Changing an obligation invalidates its evidence and every dependent receipt.
@@ -52,8 +53,8 @@ Unrelated receipts remain valid.
 
 ## Evidence adapters
 
-The hierarchy does not select one formal language or checker. Each obligation
-uses the smallest suitable adapter.
+The DAG selects a projection shape, not one formal language. Each obligation
+uses the smallest suitable realization.
 
 ```text
 TypeScript predicates  executable transitions and finite enumeration
@@ -63,15 +64,14 @@ TLA+                   ordering, concurrency, and convergence
 static analysis        source and authority boundaries
 runtime observation    production traces and effects
 proof tools            selected refinement or algorithm claims
-human review           claims not yet made computable
+human approval         approved closed-world boundary
 ```
 
 Each adapter emits the same evidence shape:
 
 ```text
-obligation
-contract revision
-code or model revision
+obligation and projection revision
+realization revision
 status
 witness
 assumptions
@@ -91,5 +91,8 @@ hierarchy down to code.
 Review descends until the first disagreement. A correction changes the earliest
 wrong obligation. The agent then realizes the affected hierarchy again.
 
-The meta-hierarchy is the stable framework. TypeScript, Alloy, TLA+, and other
-tools are interchangeable obligation solvers beneath it.
+The contract DAG and projection shapes are stable. TypeScript, Alloy, TLA+, and
+other tools are replaceable realizations where they establish the required
+shape and assurance.
+
+See the canonical [Contract DAG](./contract-dag.md).

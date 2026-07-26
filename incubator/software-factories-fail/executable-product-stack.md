@@ -5,7 +5,8 @@
 ## Core model
 
 ```text
-hierarchy     defines completeness
+authority     approves the current contract boundary
+contract DAG  defines obligations and dependencies
 obligations   define required truth
 tools         produce scoped evidence
 receipts      compose and preserve evidence
@@ -13,7 +14,7 @@ humans        align and correct the hierarchy
 agents        progressively realize it
 ```
 
-The stable spine is a tool-agnostic hierarchy:
+The stable navigation spine is:
 
 ```text
 product
@@ -24,16 +25,18 @@ product
           -> code
 ```
 
-Each capsule declares assumptions, authority, guarantees, implementation
-freedom, evidence requirements, and exclusions. Each guarantee has a stable
-obligation identity.
+The executable structure is a DAG, so nodes can share dependencies. Each
+obligation has a typed projection shape. Specialist tools realize those shapes;
+they do not define the DAG.
 
 Authority flows downward. Evidence flows upward.
 
 ## Completeness
 
-A product stack is complete when every required obligation has suitable
-evidence at its required assurance level.
+A receipt is supported relative to an authority-approved contract when every
+required obligation has suitable current evidence at its assurance floor.
+This is closed-world contract coverage, not proof that the obligation set
+contains every human concern.
 
 Completeness does not require every available tool. A small transition can use
 executable TypeScript contracts. A concurrent protocol can require TLA+. A

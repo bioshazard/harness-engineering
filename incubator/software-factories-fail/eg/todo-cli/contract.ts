@@ -10,7 +10,18 @@ export const capsuleKinds = [
 ] as const;
 
 export type CapsuleKind = (typeof capsuleKinds)[number];
-export type ClaimStatus = "supported" | "violated" | "unknown";
+export type ClaimStatus =
+  | "supported"
+  | "violated"
+  | "unknown"
+  | "out_of_scope";
+export type Assurance = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type EvidenceKind =
+  | "approval"
+  | "model-check"
+  | "integration-test"
+  | "static-check"
+  | "source-binding";
 
 export type Policy = {
   id: string;
@@ -18,41 +29,88 @@ export type Policy = {
   exclusions: string[];
 };
 
+export type EvidenceRequirement = {
+  id: string;
+  kind: EvidenceKind;
+  adapter: string;
+  producerId: string;
+  minimumAssurance: Assurance;
+};
+
+export type ProjectionShape =
+  | "requirements"
+  | "state-transition"
+  | "state-machine"
+  | "relational-model"
+  | "temporal-model"
+  | "schema"
+  | "interface"
+  | "policy"
+  | "property"
+  | "source-graph"
+  | "runtime-trace"
+  | "proof"
+  | "human-approval";
+
+export type Projection = {
+  shape: ProjectionShape;
+  realization: string;
+  artifact: unknown;
+};
+
 export type Obligation = {
   id: string;
-  statement: string;
+  annotation: string;
+  projection: Projection;
+  requirements: EvidenceRequirement[];
 };
 
 export type SourceBinding = {
   path: string;
-  symbol?: string;
 };
 
 export type Capsule = {
   id: string;
   kind: CapsuleKind;
-  parentId?: string;
-  statement: string;
+  dependsOn: string[];
+  annotation: string;
   policyRefs: string[];
   assumptions: string[];
   authority: string[];
   guarantees: Obligation[];
-  dischargesParent: string[];
   implementationFreedom: string[];
-  evidenceRequired: string[];
   exclusions: string[];
   sourceBindings?: SourceBinding[];
 };
 
 export type Evidence = {
   id: string;
-  status: ClaimStatus;
-  summary: string;
-  discharges: string[];
-  contractHash: string;
-  producerIdentity: string;
+  requirementId: string;
+  obligationId: string;
+  status: Exclude<ClaimStatus, "unknown">;
+  projectionHash: string;
+  kind: EvidenceKind;
+  adapter: string;
+  assurance: Assurance;
+  producerId: string;
   producerHash: string;
+  subjectHash: string;
+  summary: string;
   details?: unknown;
+};
+
+export type AuthorityLock = {
+  schema: 1;
+  approvedContractRootHash: string;
+  approvedBy: string;
+  trustedVerifierHash: string;
+  trustedProducers: Record<string, string>;
+};
+
+export type VerificationContext = {
+  authority: AuthorityLock;
+  observedVerifierHash: string;
+  observedSubjects: Readonly<Record<string, string>>;
 };
 
 export type Receipt = {
@@ -60,10 +118,11 @@ export type Receipt = {
   kind: CapsuleKind;
   status: ClaimStatus;
   contractHash: string;
-  childReceiptHashes: string[];
+  dependencyReceiptHashes: string[];
   evidence: Evidence[];
-  dischargedObligations: string[];
-  unmetObligations: string[];
+  satisfiedRequirements: string[];
+  unmetRequirements: string[];
+  trustFailures: string[];
   policyHashes: string[];
   assumptions: string[];
   unmodeled: string[];
@@ -71,6 +130,8 @@ export type Receipt = {
 };
 
 export type ReceiptBundle = {
+  meaning: "supported-relative-to-approved-contract";
+  approvedContractRootHash: string;
   rootReceiptHash: string;
   receipts: Receipt[];
 };
@@ -94,13 +155,36 @@ export function hash(value: unknown): string {
   return createHash("sha256").update(canonicalize(value)).digest("hex");
 }
 
+export function obligationProjectionHash(obligation: Obligation): string {
+  return hash(obligation.projection);
+}
+
+function normativeCapsule(capsule: Capsule): unknown {
+  return {
+    id: capsule.id,
+    kind: capsule.kind,
+    dependsOn: [...capsule.dependsOn].sort(),
+    policyRefs: [...capsule.policyRefs].sort(),
+    assumptions: capsule.assumptions,
+    authority: capsule.authority,
+    guarantees: capsule.guarantees.map((obligation) => ({
+      id: obligation.id,
+      projection: obligation.projection,
+      requirements: obligation.requirements,
+    })),
+    implementationFreedom: capsule.implementationFreedom,
+    exclusions: capsule.exclusions,
+    sourceBindings: capsule.sourceBindings,
+  };
+}
+
 export function capsuleContractHash(
   capsule: Capsule,
   policies: Policy[],
 ): string {
   const byId = new Map(policies.map((policy) => [policy.id, policy]));
   return hash({
-    capsule,
+    capsule: normativeCapsule(capsule),
     policies: capsule.policyRefs.map((id) => {
       const policy = byId.get(id);
       if (!policy) throw new Error(`${capsule.id} references unknown ${id}`);
@@ -109,66 +193,104 @@ export function capsuleContractHash(
   });
 }
 
+export function contractRootHash(
+  capsules: Capsule[],
+  policies: Policy[],
+): string {
+  return hash({
+    capsules: [...capsules]
+      .sort((left, right) => left.id.localeCompare(right.id))
+      .map(normativeCapsule),
+    policies: [...policies].sort((left, right) =>
+      left.id.localeCompare(right.id),
+    ),
+  });
+}
+
 export function validateHierarchy(
   capsules: Capsule[],
   policies: Policy[],
-): void {
+): string {
   const byId = new Map(capsules.map((capsule) => [capsule.id, capsule]));
   const policyIds = new Set(policies.map((policy) => policy.id));
-  if (byId.size !== capsules.length) {
-    throw new Error("Capsule IDs must be unique");
-  }
-  if (policyIds.size !== policies.length) {
-    throw new Error("Policy IDs must be unique");
-  }
+  if (byId.size !== capsules.length) throw new Error("Capsule IDs must be unique");
+  if (policyIds.size !== policies.length) throw new Error("Policy IDs must be unique");
 
-  const roots = capsules.filter((capsule) => capsule.parentId === undefined);
+  const roots = capsules.filter(
+    (candidate) =>
+      !capsules.some((capsule) => capsule.dependsOn.includes(candidate.id)),
+  );
   if (roots.length !== 1 || roots[0]?.kind !== "product") {
-    throw new Error("Hierarchy must have exactly one product root");
+    throw new Error("Graph must have exactly one product root");
   }
 
   const obligationIds = new Set<string>();
+  const requirementIds = new Set<string>();
   for (const capsule of capsules) {
+    for (const dependency of capsule.dependsOn) {
+      if (!byId.has(dependency)) {
+        throw new Error(`${capsule.id} depends on unknown ${dependency}`);
+      }
+      const dependencyKind = byId.get(dependency)?.kind;
+      if (
+        dependencyKind &&
+        capsuleKinds.indexOf(dependencyKind) < capsuleKinds.indexOf(capsule.kind)
+      ) {
+        throw new Error(`${capsule.id} depends upward on ${dependency}`);
+      }
+    }
     for (const policyRef of capsule.policyRefs) {
       if (!policyIds.has(policyRef)) {
         throw new Error(`${capsule.id} references unknown ${policyRef}`);
       }
     }
-    for (const guarantee of capsule.guarantees) {
-      if (obligationIds.has(guarantee.id)) {
-        throw new Error(`Duplicate obligation ${guarantee.id}`);
+    for (const obligation of capsule.guarantees) {
+      if (obligationIds.has(obligation.id)) {
+        throw new Error(`Duplicate obligation ${obligation.id}`);
       }
-      obligationIds.add(guarantee.id);
-    }
-    if (capsule.kind === "product") continue;
-    const parent = capsule.parentId ? byId.get(capsule.parentId) : undefined;
-    if (!parent) throw new Error(`${capsule.id} has no parent`);
-    const expected = capsuleKinds.indexOf(parent.kind) + 1;
-    if (capsuleKinds[expected] !== capsule.kind) {
-      throw new Error(`${capsule.id} does not follow ${parent.id}`);
-    }
-    const parentObligations = new Set(
-      parent.guarantees.map((guarantee) => guarantee.id),
-    );
-    for (const discharge of capsule.dischargesParent) {
-      if (!parentObligations.has(discharge)) {
-        throw new Error(`${capsule.id} cannot discharge ${discharge}`);
+      obligationIds.add(obligation.id);
+      if (obligation.requirements.length === 0) {
+        throw new Error(`${obligation.id} has no evidence requirement`);
+      }
+      for (const requirement of obligation.requirements) {
+        if (requirementIds.has(requirement.id)) {
+          throw new Error(`Duplicate requirement ${requirement.id}`);
+        }
+        requirementIds.add(requirement.id);
       }
     }
   }
+
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  function visit(id: string): void {
+    if (visiting.has(id)) throw new Error(`Dependency cycle at ${id}`);
+    if (visited.has(id)) return;
+    visiting.add(id);
+    for (const dependency of byId.get(id)?.dependsOn ?? []) visit(dependency);
+    visiting.delete(id);
+    visited.add(id);
+  }
+  visit(roots[0]!.id);
+  if (visited.size !== capsules.length) throw new Error("Graph is disconnected");
+  return roots[0]!.id;
 }
 
-function combineStatus(
+function statusOf(
   evidence: Evidence[],
-  children: Receipt[],
+  dependencies: Receipt[],
   unmet: string[],
+  trustFailures: string[],
 ): ClaimStatus {
-  const statuses = [
+  const statuses: ClaimStatus[] = [
     ...evidence.map((item) => item.status),
-    ...children.map((item) => item.status),
+    ...dependencies.map((item) => item.status),
   ];
   if (statuses.includes("violated")) return "violated";
-  if (statuses.includes("unknown") || unmet.length > 0) return "unknown";
+  if (trustFailures.length > 0 || unmet.length > 0 || statuses.includes("unknown")) {
+    return "unknown";
+  }
+  if (statuses.includes("out_of_scope")) return "out_of_scope";
   return "supported";
 }
 
@@ -176,58 +298,80 @@ export function buildReceipts(
   capsules: Capsule[],
   evidenceByCapsule: ReadonlyMap<string, Evidence[]>,
   policies: Policy[],
+  context: VerificationContext,
 ): ReceiptBundle {
-  validateHierarchy(capsules, policies);
-  const receipts = new Map<string, Receipt>();
+  const rootId = validateHierarchy(capsules, policies);
+  const actualRootHash = contractRootHash(capsules, policies);
+  const graphTrustFailures: string[] = [];
+  if (context.authority.approvedContractRootHash !== actualRootHash) {
+    graphTrustFailures.push("Contract graph is not authority-approved.");
+  }
+  if (context.authority.trustedVerifierHash !== context.observedVerifierHash) {
+    graphTrustFailures.push("Receipt verifier does not match the trusted hash.");
+  }
+
   const capsuleById = new Map(capsules.map((capsule) => [capsule.id, capsule]));
   const policyById = new Map(policies.map((policy) => [policy.id, policy]));
+  const receipts = new Map<string, Receipt>();
 
-  for (const capsule of [...capsules].reverse()) {
-    const children = capsules
-      .filter((candidate) => candidate.parentId === capsule.id)
-      .map((child) => {
-        const receipt = receipts.get(child.id);
-        if (!receipt) throw new Error(`Missing child receipt for ${child.id}`);
-        return receipt;
-      })
+  function build(capsuleId: string): Receipt {
+    const existing = receipts.get(capsuleId);
+    if (existing) return existing;
+    const capsule = capsuleById.get(capsuleId);
+    if (!capsule) throw new Error(`Unknown capsule ${capsuleId}`);
+    const dependencies = capsule.dependsOn
+      .map(build)
       .sort((left, right) => left.capsuleId.localeCompare(right.capsuleId));
     const evidence = [...(evidenceByCapsule.get(capsule.id) ?? [])].sort(
       (left, right) => left.id.localeCompare(right.id),
     );
-    const contractHash = capsuleContractHash(capsule, policies);
-    const currentEvidence = evidence.map((item) =>
-      item.contractHash === contractHash
-        ? item
-        : {
-            ...item,
-            status: "unknown" as const,
-            summary: `${item.id} targets a stale contract.`,
-          },
+    const requirements = capsule.guarantees.flatMap((obligation) =>
+      obligation.requirements.map((requirement) => ({ obligation, requirement })),
     );
-    const ownObligations = new Set(
-      capsule.guarantees.map((guarantee) => guarantee.id),
-    );
-    for (const item of currentEvidence) {
-      for (const discharge of item.discharges) {
-        if (!ownObligations.has(discharge)) {
-          throw new Error(`${item.id} cannot discharge ${discharge}`);
-        }
+    const trustFailures = [...graphTrustFailures];
+    const satisfied = new Set<string>();
+    const acceptedEvidence: Evidence[] = [];
+
+    for (const item of evidence) {
+      const match = requirements.find(
+        ({ obligation, requirement }) =>
+          obligation.id === item.obligationId &&
+          requirement.id === item.requirementId,
+      );
+      if (!match) {
+        trustFailures.push(`${item.id} targets no exact requirement.`);
+        continue;
       }
-    }
-    const discharged = new Set(
-      currentEvidence
-        .filter((item) => item.status === "supported")
-        .flatMap((item) => item.discharges),
-    );
-    for (const child of children.filter((item) => item.status === "supported")) {
-      const childCapsule = capsuleById.get(child.capsuleId);
-      for (const obligation of childCapsule?.dischargesParent ?? []) {
-        discharged.add(obligation);
+      const trustedProducer =
+        context.authority.trustedProducers[item.producerId];
+      if (!trustedProducer || trustedProducer !== item.producerHash) {
+        trustFailures.push(`${item.id} came from an untrusted producer.`);
+        continue;
       }
+      if (
+        item.kind !== match.requirement.kind ||
+        item.adapter !== match.requirement.adapter ||
+        item.assurance < match.requirement.minimumAssurance ||
+        item.producerId !== match.requirement.producerId ||
+        item.projectionHash !== obligationProjectionHash(match.obligation)
+      ) {
+        trustFailures.push(`${item.id} does not satisfy its exact contract.`);
+        continue;
+      }
+      const observedSubject =
+        context.observedSubjects[match.requirement.id];
+      if (observedSubject && observedSubject !== item.subjectHash) {
+        trustFailures.push(`${item.id} targets a stale realization.`);
+        continue;
+      }
+      satisfied.add(item.requirementId);
+      acceptedEvidence.push(item);
     }
-    const dischargedObligations = [...discharged].sort();
-    const unmetObligations = [...ownObligations]
-      .filter((id) => !discharged.has(id))
+
+    const satisfiedRequirements = [...satisfied].sort();
+    const unmetRequirements = requirements
+      .map(({ requirement }) => requirement.id)
+      .filter((id) => !satisfied.has(id))
       .sort();
     const resolvedPolicies = capsule.policyRefs.map((id) => {
       const policy = policyById.get(id);
@@ -237,12 +381,18 @@ export function buildReceipts(
     const unsigned = {
       capsuleId: capsule.id,
       kind: capsule.kind,
-      status: combineStatus(currentEvidence, children, unmetObligations),
-      contractHash,
-      childReceiptHashes: children.map((child) => child.receiptHash),
-      evidence: currentEvidence,
-      dischargedObligations,
-      unmetObligations,
+      status: statusOf(
+        acceptedEvidence,
+        dependencies,
+        unmetRequirements,
+        trustFailures,
+      ),
+      contractHash: capsuleContractHash(capsule, policies),
+      dependencyReceiptHashes: dependencies.map((item) => item.receiptHash),
+      evidence,
+      satisfiedRequirements,
+      unmetRequirements,
+      trustFailures: [...new Set(trustFailures)].sort(),
       policyHashes: resolvedPolicies.map(hash),
       assumptions: [
         ...resolvedPolicies.flatMap((policy) => policy.assumptions),
@@ -253,15 +403,16 @@ export function buildReceipts(
         ...capsule.exclusions,
       ],
     };
-    receipts.set(capsule.id, { ...unsigned, receiptHash: hash(unsigned) });
+    const receipt = { ...unsigned, receiptHash: hash(unsigned) };
+    receipts.set(capsule.id, receipt);
+    return receipt;
   }
 
-  const ordered = capsules.map((capsule) => {
-    const receipt = receipts.get(capsule.id);
-    if (!receipt) throw new Error(`Missing receipt for ${capsule.id}`);
-    return receipt;
-  });
-  const root = ordered.find((receipt) => receipt.kind === "product");
-  if (!root) throw new Error("Missing product receipt");
-  return { rootReceiptHash: root.receiptHash, receipts: ordered };
+  const root = build(rootId);
+  return {
+    meaning: "supported-relative-to-approved-contract",
+    approvedContractRootHash: context.authority.approvedContractRootHash,
+    rootReceiptHash: root.receiptHash,
+    receipts: capsules.map((capsule) => build(capsule.id)),
+  };
 }

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "approvedContractRootHash": "6d37d8a12cb3d0540d08ddaf71814e7ad14e598c403fc33199889767f864bc84",
+  "approvedBy": "example-protected-contract-owner",
+  "trustedVerifierHash": "bd16ce5e5e4d7655969bcc805d3d46ee186ff04cd8f9c99874d209438c812de6",
+  "trustedProducers": {
+    "authority.contract-owner": "example-protected-approval-channel-v1",
+    "conformance.cli": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+    "conformance.model": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+    "conformance.source": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384",
+    "conformance.static": "6e94a3c8ccb62a7baca91fd82e2e04e7803992e1d42f560f38c2d057fbaef384"
+  }
+}
