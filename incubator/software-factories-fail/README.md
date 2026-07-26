@@ -246,6 +246,12 @@ See the [official ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/AS
 [Executable Product Stack](./executable-product-stack.md) is the canonical
 model for hierarchy, obligations, tool evidence, receipts, humans, and agents.
 
+[Contract DAG](./contract-dag.md) is the canonical executable structure:
+hierarchical views, typed tool projections, exact evidence, and trust.
+
+[Adversarial Validation](./adversarial-validation.md) makes the conjecture
+falsifiable and records the human evidence still missing.
+
 [Theory Graphs](./formalization.md) defines a small formal model.
 
 [Change Translation](./change-translation.md) defines the human work that
@@ -266,8 +272,8 @@ The [Coffee theory-diff prototype](./prototype/) compares the Coffee baseline
 with an existing-card-merge candidate. It tests deterministic extraction before
 the incubator adds a general graph system.
 
-The [formalism-managed todo CLI](./eg/todo-cli/) realizes the complete hierarchy
-from one product claim through executable contracts, Bun code, and receipts.
+The [contract-managed todo CLI](./eg/todo-cli/) realizes the contract DAG from
+one approved product boundary through typed projections, Bun code, and receipts.
 
 ## Reflection
 

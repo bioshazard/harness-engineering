@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { emptyState, type TodoState } from "./domain.ts";
+import { emptyState, type TodoState } from "./model.ts";
 
 function isTodoState(value: unknown): value is TodoState {
   if (value === null || typeof value !== "object") return false;

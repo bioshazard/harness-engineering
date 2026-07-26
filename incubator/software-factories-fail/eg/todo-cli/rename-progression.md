@@ -51,7 +51,8 @@ failed the operation contract:
 VIOLATED mutant.rename-new-identity
 ```
 
-The realized hierarchy produced a supported product receipt.
+The realized DAG produced a receipt supported relative to the approved
+contract.
 
 ## Reflection
 
@@ -59,7 +60,7 @@ The progression forced the important design claim to appear before code:
 rename changes text, not task identity. The mutant showed why a test that checks
 only the new text is insufficient.
 
-The hierarchy also exposed over-invalidation. Removing editing from one shared
+The first hierarchy exposed over-invalidation. Removing editing from one shared
 exclusion rewrote every capsule contract. Rename also changed shared application
 files and the shared `conformance.ts` evidence producer. Therefore every
 existing operation receipt changed, although add, list, and complete semantics
@@ -75,12 +76,13 @@ This result prompted a locality follow-up:
 - explicit evidence-to-obligation discharge links;
 - referenced inherited policy instead of copied assumptions and exclusions;
 - operation-specific checker provenance; and
-- symbol-level or operation-specific source bindings.
+- operation-specific source files with recursive import-closure bindings.
 
-The follow-up implemented each seam. A simulated change to the bound
-`renameTodo` symbol now changes the rename receipts and their ancestors. The
-add, list, and complete operation receipts remain identical. An undisclosed
-obligation makes its capsule and ancestors `unknown`.
+The soundness follow-up replaced symbol strings with whole-file closure hashes,
+split operations and commands into local files, and modeled shared persistence
+once in the DAG. A dispatch revision now stales the capability source evidence
+without invalidating operation receipts. Missing exact evidence makes the
+capsule and its dependents `unknown`.
 
 The exercise supports progressive hierarchy realization and now demonstrates
 computable receipt locality rather than only describing it.

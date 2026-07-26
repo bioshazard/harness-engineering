@@ -1,4 +1,12 @@
-import type { Capsule, Obligation, Policy, SourceBinding } from "./contract.ts";
+import type {
+  Assurance,
+  Capsule,
+  EvidenceKind,
+  Obligation,
+  Policy,
+  Projection,
+  ProjectionShape,
+} from "./contract.ts";
 
 export const policies: Policy[] = [
   {
@@ -15,119 +23,210 @@ export const policies: Policy[] = [
 
 const policyRefs = ["policy.local-sequential"];
 
-type GuaranteeInput = [suffix: string, statement: string];
-
-function obligations(prefix: string, input: GuaranteeInput[]): Obligation[] {
-  return input.map(([suffix, statement]) => ({
-    id: `${prefix}.${suffix}`,
-    statement,
-  }));
+function obligation(
+  id: string,
+  annotation: string,
+  shape: ProjectionShape,
+  artifact: unknown,
+  kind: EvidenceKind,
+  adapter: string,
+  producerId: string,
+  minimumAssurance: Assurance,
+): Obligation {
+  const projection: Projection = { shape, realization: adapter, artifact };
+  return {
+    id,
+    annotation,
+    projection,
+    requirements: [
+      {
+        id: `requirement.${id}`,
+        kind,
+        adapter,
+        producerId,
+        minimumAssurance,
+      },
+    ],
+  };
 }
 
-function sourceBindings(name: string): SourceBinding[] {
-  const domainSymbols = {
-    add: "addTodo",
-    list: "listTodos",
-    complete: "completeTodo",
-    rename: "renameTodo",
-  } as const;
-  const commandSymbols = {
-    add: "runAddCommand",
-    list: "runListCommand",
-    complete: "runCompleteCommand",
-    rename: "runRenameCommand",
-  } as const;
-  const operation = name as keyof typeof domainSymbols;
-  return [
-    { path: "src/domain.ts", symbol: domainSymbols[operation] },
-    { path: "src/cli-app.ts", symbol: commandSymbols[operation] },
-    { path: "src/todo-store.ts", symbol: "TodoStore" },
-  ];
+function approved(id: string, annotation: string, artifact: unknown): Obligation {
+  return obligation(
+    id,
+    annotation,
+    "human-approval",
+    artifact,
+    "approval",
+    "authority-lock/v1",
+    "authority.contract-owner",
+    1,
+  );
 }
+
+const operationModels = {
+  add: {
+    transition: "add",
+    pre: { text: "trimmed-nonempty" },
+    post: {
+      newTodo: {
+        id: "before.nextId",
+        text: "trim(input)",
+        completed: false,
+      },
+      nextId: "before.nextId + 1",
+      priorTodos: "unchanged",
+      persistence: "survives-next-invocation",
+    },
+  },
+  list: {
+    observation: "list",
+    post: {
+      result: "value-copy(before.todos)",
+      state: "unchanged",
+      rendering: "completion,id,text",
+    },
+  },
+  complete: {
+    transition: "complete",
+    pre: { id: "positive-integer" },
+    post: {
+      found: "iff id exists",
+      target: "completed=true",
+      unrelatedTodos: "unchanged",
+      missing: "state unchanged",
+    },
+  },
+  rename: {
+    transition: "rename",
+    pre: { id: "positive-integer", text: "trimmed-nonempty" },
+    post: {
+      found: "iff id exists",
+      target: "text=trim(input); id and completed unchanged",
+      unrelatedTodos: "unchanged",
+      missing: "state unchanged",
+    },
+  },
+} as const;
 
 function operationBranch(
-  name: "add" | "list" | "complete" | "rename",
-  statement: string,
-  guarantees: GuaranteeInput[],
-  evidence: string[],
+  name: keyof typeof operationModels,
+  annotation: string,
 ): Capsule[] {
-  const operationGuarantees = obligations(`operation.${name}`, guarantees);
-  const implementationGuarantees = obligations(
-    `implementation.${name}`,
-    guarantees,
-  );
+  const model = operationModels[name];
   return [
     {
       id: `operation.${name}`,
       kind: "operation",
-      parentId: "capability.manage-todos",
-      statement,
+      dependsOn: [`module.${name}-flow`],
+      annotation,
       policyRefs,
       assumptions: [],
       authority: [`Invoke the ${name} todo operation.`],
-      guarantees: operationGuarantees,
-      dischargesParent: [`capability.manage-todos.${name}`],
-      implementationFreedom: [
-        "Command syntax and output are fixed only where the guarantees say so.",
+      guarantees: [
+        obligation(
+          `operation.${name}.persistent-cli`,
+          `The persistent CLI realizes the approved ${name} transition.`,
+          "state-transition",
+          { interface: "cli", model },
+          "integration-test",
+          "bun-integration-test/v1",
+          "conformance.cli",
+          2,
+        ),
       ],
-      evidenceRequired: [`CLI ${name} behavior against isolated persistent state.`],
+      implementationFreedom: [
+        "Command syntax and output are fixed only by the executable model.",
+      ],
       exclusions: [],
     },
     {
       id: `module.${name}-flow`,
       kind: "module",
-      parentId: `operation.${name}`,
-      statement: `Own the ${name} command flow behind one command interface.`,
+      dependsOn: [`implementation.${name}`],
+      annotation: `Own the ${name} flow behind one command interface.`,
       policyRefs,
       assumptions: [],
       authority: [
-        "TodoList owns identity and state transitions.",
+        "Domain operations own transitions.",
         "TodoStore alone owns filesystem effects.",
         "CLI owns parsing and presentation.",
       ],
-      guarantees: obligations(`module.${name}-flow`, [
-        ["interfaces", `The ${name} flow crosses declared interfaces only.`],
-        ["effects", "Filesystem effects remain inside TodoStore."],
-      ]),
-      dischargesParent: operationGuarantees.map((item) => item.id),
-      implementationFreedom: [
-        "Files, functions, and algorithms can change behind the declared interfaces.",
+      guarantees: [
+        obligation(
+          `module.${name}-flow.effects`,
+          "Filesystem effects remain inside TodoStore.",
+          "source-graph",
+          {
+            forbiddenOutside: "src/todo-store.ts",
+            patterns: ["node:fs", "Bun.file", "Bun.write"],
+          },
+          "static-check",
+          "typescript-source-scan/v1",
+          "conformance.static",
+          2,
+        ),
       ],
-      evidenceRequired: ["Static effect-boundary inspection."],
+      implementationFreedom: [
+        "Files and algorithms can change behind the declared interfaces.",
+      ],
       exclusions: [],
     },
     {
       id: `implementation.${name}`,
       kind: "implementation",
-      parentId: `module.${name}-flow`,
-      statement: `Realize the ${name} flow without prescribing private source shape.`,
+      dependsOn: [`code.${name}`],
+      annotation: `Realize ${name} for the declared bounded state model.`,
       policyRefs,
       assumptions: [],
-      authority: [`Compute and, when required, persist the ${name} result.`],
-      guarantees: implementationGuarantees,
-      dischargesParent: [],
-      implementationFreedom: [
-        "Any implementation that conforms for the declared state space.",
+      authority: [`Compute the ${name} result.`],
+      guarantees: [
+        obligation(
+          `implementation.${name}.bounded-model`,
+          `The ${name} implementation matches its bounded executable model.`,
+          "state-transition",
+          {
+            model,
+            stateSpace: { todoCount: [0, 3], completion: "all-bitmasks" },
+          },
+          "model-check",
+          "typescript-finite-enumerator/v1",
+          "conformance.model",
+          3,
+        ),
       ],
-      evidenceRequired: evidence,
-      exclusions: ["States outside the declared finite conformance model."],
+      implementationFreedom: [
+        "Any implementation conforming over the declared state space.",
+      ],
+      exclusions: ["States beyond three todos."],
     },
     {
       id: `code.${name}`,
       kind: "code",
-      parentId: `implementation.${name}`,
-      statement: `Bind the ${name} implementation receipt to exact realization symbols.`,
+      dependsOn: ["code.persistence"],
+      annotation: `Bind ${name} to its complete source-file closure.`,
       policyRefs: [],
       assumptions: [],
       authority: ["Execute as the concrete Bun TypeScript realization."],
-      guarantees: obligations(`code.${name}`, [
-        ["bound", "Every bound source symbol has a recorded SHA-256 digest."],
-      ]),
-      dischargesParent: [],
-      implementationFreedom: ["Bound source changes require new receipts."],
-      evidenceRequired: ["Symbol-level source digest evidence."],
-      exclusions: ["Toolchain binary provenance."],
-      sourceBindings: sourceBindings(name),
+      guarantees: [
+        obligation(
+          `code.${name}.bound`,
+          "All declared realization files have SHA-256 digests.",
+          "source-graph",
+          { binding: "whole-files", closure: "recursive-relative-imports" },
+          "source-binding",
+          "sha256-file-set/v1",
+          "conformance.source",
+          1,
+        ),
+      ],
+      implementationFreedom: ["Bound source changes require new evidence."],
+      exclusions: ["Transitive Bun and operating-system binary provenance."],
+      sourceBindings: [
+        { path: `src/operations/${name}.ts` },
+        { path: `src/commands/${name}.ts` },
+        { path: "src/commands/types.ts" },
+        { path: "src/model.ts" },
+      ],
     },
   ];
 }
@@ -136,89 +235,99 @@ export const hierarchy: Capsule[] = [
   {
     id: "product.todo-cli",
     kind: "product",
-    statement:
-      "A single local user can record tasks, inspect them across CLI invocations, correct task text, and mark exactly one selected task complete.",
+    dependsOn: ["capability.manage-todos"],
+    annotation:
+      "A local user can add, list, rename, and complete persistent todos.",
     policyRefs,
     assumptions: [],
-    authority: ["Define the user-visible promise."],
-    guarantees: obligations("product.todo-cli", [
-      ["stable-identity", "Every task has a stable identity."],
-      ["locality", "An operation never changes an unrelated task."],
-    ]),
-    dischargesParent: [],
-    implementationFreedom: [
-      "Storage format, decomposition, algorithms, and private source syntax.",
+    authority: ["Define the user-visible outcome and approved coverage boundary."],
+    guarantees: [
+      approved(
+        "product.todo-cli.coverage",
+        "A contract owner approves this obligation set as the current product boundary.",
+        {
+          outcome: "persistent-local-todo-management",
+          operations: ["add", "list", "complete", "rename"],
+          invariants: ["stable-identity", "operation-locality"],
+          completeness: "relative-to-authority-approval",
+        },
+      ),
     ],
-    evidenceRequired: ["All capability obligations are discharged."],
+    implementationFreedom: [
+      "Storage format, decomposition, algorithms, and private syntax.",
+    ],
     exclusions: ["Deletion, priorities, dates, and ordering promises."],
   },
   {
     id: "capability.manage-todos",
     kind: "capability",
-    parentId: "product.todo-cli",
-    statement: "Manage one persistent local todo list.",
+    dependsOn: [
+      "operation.add",
+      "operation.list",
+      "operation.complete",
+      "operation.rename",
+    ],
+    annotation: "Manage one persistent local todo list.",
     policyRefs,
     assumptions: [],
     authority: ["Add, inspect, rename, and complete todos."],
-    guarantees: obligations("capability.manage-todos", [
-      ["dispatch", "The CLI dispatches only declared operations."],
-      ["add", "Add preserves stable identity and locality."],
-      ["list", "List preserves stable identity and locality."],
-      ["complete", "Complete preserves stable identity and locality."],
-      ["rename", "Rename preserves stable identity and locality."],
-    ]),
-    dischargesParent: [
-      "product.todo-cli.stable-identity",
-      "product.todo-cli.locality",
+    guarantees: [
+      approved(
+        "capability.manage-todos.coverage",
+        "The declared operation set covers the approved capability.",
+        {
+          dispatch: ["add", "list", "done", "rename"],
+          operations: ["add", "list", "complete", "rename"],
+        },
+      ),
+      obligation(
+        "capability.manage-todos.dispatch",
+        "The runtime dispatch table contains exactly the declared commands.",
+        "interface",
+        { commands: ["add", "done", "list", "rename"] },
+        "source-binding",
+        "sha256-file-set/v1",
+        "conformance.source",
+        1,
+      ),
     ],
-    implementationFreedom: ["Internal coordination between declared operations."],
-    evidenceRequired: [
-      "Supported dispatch evidence and receipts for every declared operation.",
-    ],
+    implementationFreedom: ["Coordination among declared operations."],
     exclusions: [],
     sourceBindings: [
-      { path: "src/cli-app.ts", symbol: "runCli" },
+      { path: "src/cli-app.ts" },
+      { path: "src/commands/index.ts" },
       { path: "src/cli.ts" },
     ],
   },
-  ...operationBranch(
-    "add",
-    "Add one nonempty task and return its stable identity.",
-    [
-      ["pending-identity", "The new todo is pending and has the prior next identity."],
-      ["locality", "Existing todos remain identical."],
-      ["persistence", "The new todo survives a later invocation."],
+  ...operationBranch("add", "Add one nonempty task with a stable identity."),
+  ...operationBranch("list", "Inspect current todos without mutation."),
+  ...operationBranch("complete", "Complete exactly one selected todo."),
+  ...operationBranch("rename", "Rename exactly one selected todo."),
+  {
+    id: "code.persistence",
+    kind: "code",
+    dependsOn: [],
+    annotation: "Bind the shared persistent state adapter.",
+    policyRefs,
+    assumptions: [],
+    authority: ["Read and atomically replace local todo state."],
+    guarantees: [
+      obligation(
+        "code.persistence.bound",
+        "The shared persistence realization has full-file digests.",
+        "source-graph",
+        { binding: "whole-files", adapter: "TodoStore" },
+        "source-binding",
+        "sha256-file-set/v1",
+        "conformance.source",
+        1,
+      ),
     ],
-    ["Exhaustive bounded transition comparison.", "Persistent CLI execution."],
-  ),
-  ...operationBranch(
-    "list",
-    "Inspect all current todos without changing them.",
-    [
-      ["render", "Every current todo is rendered with identity and completion state."],
-      ["no-change", "Listing does not change persistent state."],
+    implementationFreedom: ["Persistence internals behind TodoStore."],
+    exclusions: ["Crash consistency beyond atomic rename."],
+    sourceBindings: [
+      { path: "src/todo-store.ts" },
+      { path: "src/model.ts" },
     ],
-    ["Exhaustive bounded observation comparison.", "Persistent CLI execution."],
-  ),
-  ...operationBranch(
-    "complete",
-    "Mark exactly one selected todo complete.",
-    [
-      ["target", "The selected existing todo becomes complete."],
-      ["missing", "A missing identity changes nothing."],
-      ["locality", "Every unrelated todo remains identical."],
-    ],
-    ["Exhaustive bounded transition comparison.", "Persistent CLI execution."],
-  ),
-  ...operationBranch(
-    "rename",
-    "Replace the text of exactly one selected todo.",
-    [
-      ["target", "The selected existing todo receives the new nonempty text."],
-      ["identity-status", "Its identity and completion state remain unchanged."],
-      ["missing", "A missing identity changes nothing."],
-      ["locality", "Every unrelated todo remains identical."],
-    ],
-    ["Exhaustive bounded transition comparison.", "Persistent CLI execution."],
-  ),
+  },
 ];

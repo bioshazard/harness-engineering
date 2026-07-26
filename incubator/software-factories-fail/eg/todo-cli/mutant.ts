@@ -2,7 +2,7 @@ import type {
   CompleteResult,
   RenameResult,
   TodoState,
-} from "./src/domain.ts";
+} from "./src/model.ts";
 
 export function completeEveryTodo(state: TodoState, id: number): CompleteResult {
   const found = state.todos.some((todo) => todo.id === id);
