@@ -46,3 +46,16 @@ Review runs isolated read-only Standards and Specification agents in parallel be
 review proposal becomes legal.
 
 Without linking, use `bun run crust -- /path/to/target` from this checkout.
+
+## Minimal examples
+
+[Auto-Handoff](./eg/auto-handoff/) replaces automatic compaction with a
+content-addressed handoff into a fresh stock-Pi process:
+
+```sh
+bun run auto-handoff -- /path/to/target
+```
+
+It uses Pi's normal Codex OAuth store with provider `openai-codex` and model
+`gpt-5.4`. Run `/login openai-codex` in Pi once if that provider is not already
+authenticated.
