@@ -12,6 +12,7 @@
   "include": [
     "src/**/*.ts",
     "test/**/*.ts",
+    "incubator/product-dsl-mining/experiments/**/*.ts",
     "incubator/dependency-upgrade-instrumented/**/*.ts",
     "incubator/software-factories-fail/eg/todo-cli/*.ts",
     "incubator/software-factories-fail/eg/todo-cli/src/**/*.ts"

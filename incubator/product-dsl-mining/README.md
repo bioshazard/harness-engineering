@@ -10,6 +10,10 @@ Recurring change dimensions predict useful evidence, but essential meaning
 still escapes into prose. Starlette and React independently show that lifecycle
 order is insufficient when identity must continue across phases.
 
+A first generate-and-check probe turns the React relations into an executable
+finite contract. It accepts one generated implementation, rejects three
+semantic mutants, and returns `unknown` for an unsupported identity claim.
+
 These are candidate grammars for annotation and validation planning. They are
 not a final Product DSL.
 
@@ -22,6 +26,7 @@ not a final Product DSL.
 5. [`studies/urllib3-redirects/`](./studies/urllib3-redirects/)
 6. [`studies/starlette-lifespan/`](./studies/starlette-lifespan/)
 7. [`studies/react-passive-effects/`](./studies/react-passive-effects/)
+8. [`experiments/react-18554/`](./experiments/react-18554/)
 
 Each study keeps its selection rules, normalized corpus, grammar, and
 validation report. Raw GitHub records and generated reconstructions are local

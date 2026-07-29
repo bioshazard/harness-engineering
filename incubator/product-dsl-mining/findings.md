@@ -160,6 +160,31 @@ They are not ready for:
 - autonomous contract evolution; or
 - claims of contract-DAG completeness.
 
+## First generate-and-check result
+
+React #18554 supplied a post-corpus tracer bullet. A layered contract was
+frozen from the pull request intent and base tree before reading the historical
+target diff. An LLM-generated effect kernel was then checked across all 341
+bounded batches of zero through four effects.
+
+The validator:
+
+- accepted the generated release/acquire/detach implementation;
+- accepted a second implementation with different within-phase traversal;
+- rejected a retained-chain mutant despite its correct visible trace;
+- rejected per-effect release/acquire interleaving;
+- rejected an implementation that silently skipped siblings; and
+- returned `unknown` when asked to establish unsupported context identity.
+
+The historical implementation used a different private source shape but
+realized the same relations. This is evidence for generate-and-check rather
+than source compilation.
+
+The result is narrow. It validates an extracted finite kernel, not an actual
+React patch or unrestricted code. Contract authorship, generation, and
+verification were not independent. See
+[`experiments/react-18554/`](./experiments/react-18554/).
+
 ## Provisional schema
 
 ```text

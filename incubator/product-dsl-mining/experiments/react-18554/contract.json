@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "react-18554-passive-effect-release",
+  "status": "frozen-before-generation",
+  "source": {
+    "intent": "https://github.com/react/react/pull/18554",
+    "baseCommit": "8cbce05be11f2375ca27bcd77b58253d29c84cad",
+    "historicalDiffExcludedUntilEvaluation": true
+  },
+  "layers": {
+    "product": {
+      "goal": "A completed passive-effects flush does not retain processed fibers through the effect chain.",
+      "forbidden": [
+        "A processed effect retains its nextEffect reference after the batch completes."
+      ]
+    },
+    "change": {
+      "production": "order-effect-phases",
+      "predecessor": "release every stale passive effect in the batch",
+      "successor": "acquire every replacement passive effect in the batch",
+      "completion": "detach every processed effect from the effect chain"
+    },
+    "architecture": {
+      "owner": "the root passive-effects batch",
+      "scope": "all effects reachable from the root's first effect",
+      "identity": "detach the original processed effect objects, not copies"
+    },
+    "implementationAuthority": {
+      "requiredInterface": "EffectCandidate.run(batch, observe)",
+      "privateAlgorithm": "unconstrained",
+      "assumption": "the supplied candidate is evaluated as a pure transition kernel",
+      "outOfScope": ["ambient filesystem, network, and process effects"]
+    },
+    "evidence": {
+      "relations": [
+        "release-before-acquire",
+        "exactly-once",
+        "original-chain-detached"
+      ],
+      "finiteAbstraction": {
+        "minimumEffects": 0,
+        "maximumEffects": 4,
+        "effectVariants": ["neither", "release", "acquire", "release-and-acquire"],
+        "assumptions": ["the input effect chain is finite and acyclic"]
+      }
+    }
+  }
+}
