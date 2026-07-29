@@ -1,4 +1,4 @@
-# Two-Corpus Synthesis
+# Three-Corpus Synthesis
 
 ## Studies
 
@@ -6,8 +6,9 @@
 | --- | ---: | ---: | ---: |
 | urllib3 redirects and retries | 10 | 5 | 4/5 |
 | Starlette application lifespan | 10 | 5 | 3/5 |
+| React passive effects | 10 | 5 | 4/5 |
 
-Both studies use historical, pre-common-AI pull requests. Both preserve source
+All studies use historical, pre-common-AI pull requests. All preserve source
 records, base and head trees, structural views, annotations, predicted
 evidence, and residual obligations.
 
@@ -26,7 +27,7 @@ lifespan handling: application/middleware -> Router
 This form preserves meaning only when evidence covers public parity, removal
 from the old owner, and boundary behavior at the new owner.
 
-Both corpora also distinguish:
+The corpora also distinguish:
 
 - semantic, architectural, implementation, and evidence-only changes;
 - input or signal vocabulary changes;
@@ -36,7 +37,7 @@ Both corpora also distinguish:
 
 These are credible cross-domain change dimensions.
 
-## What the second study added
+## What the lifecycle studies added
 
 Starlette supplies repeated evidence for a real lifecycle form:
 
@@ -50,7 +51,7 @@ The form predicts ordering tests and distinct phase outcomes. It compresses
 context-manager and generator lifecycle changes better than the first
 grammar's generic `preserve-invariant`.
 
-The held-out changes also expose a missing relation:
+The held-out Starlette changes also expose a missing relation:
 
 ```text
 setup context identity
@@ -62,6 +63,18 @@ Order is not enough. Resources can be correctly bracketed and still unusable
 when phases execute in different event loops, tasks, transactions, or security
 contexts.
 
+React independently supplies a scoped replacement form:
+
+```text
+release every stale effect in a batch
+  -> acquire every replacement effect in that batch
+```
+
+It also repeats the identity-continuity failure. A fiber can be structurally
+unmounted while still owning deferred cleanup. Correct diagnostic behavior
+depends on same-fiber identity across that interval; mount state and phase
+order do not determine it.
+
 ## What did not yet repeat
 
 urllib3 #1039 needs a replay protocol:
@@ -70,11 +83,12 @@ urllib3 #1039 needs a replay protocol:
 capture position -> consume -> restore -> repeat or fail
 ```
 
-Starlette does not supply a second example of this form. Do not promote it to
-the shared grammar yet.
+Neither Starlette nor React supplies a second example of this form. Do not
+promote it to the shared grammar yet.
 
-Likewise, Starlette's context-affinity relation appears strongly in one
-validation change but not independently in urllib3. Retain it as a candidate.
+React repeats abstract subject-identity continuity, but not event-loop identity
+specifically. The shared relation is now credible; its concrete identity types
+remain candidates.
 
 ## Revised conclusion
 
@@ -82,8 +96,8 @@ The evidence now supports a layered result:
 
 1. A small cross-domain change vocabulary exists.
 2. Domain grammars can narrow those verbs and improve evidence prediction.
-3. Lifecycle meaning requires more than phase order; identity and resource
-   continuity can be normative.
+3. Lifecycle meaning requires phase order, scope, and sometimes subject
+   identity continuity.
 4. Machine-readable role names do not make free-text bindings mechanically
    meaningful.
 
@@ -97,10 +111,14 @@ lifecycle
   phases: before -> active -> after
   outcome: complete | failed
   authority: owner
+  scope: affected subjects (candidate)
   continuity:
-    context identity: candidate
+    subject identity: repeated
+    context identity: typed candidate
     resource identity: candidate
 ```
 
-Only `phases`, `outcome`, and `authority` have repeated support. Continuity
-remains provisional.
+`phases`, `outcome`, `authority`, broader lifecycle ordering, and abstract
+subject identity now have repeated support. Scoped release-before-acquire and
+concrete identity types remain provisional. Replay and
+prepare/commit/rollback remain unconfirmed.

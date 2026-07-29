@@ -79,6 +79,17 @@ function unique(values: string[]): string[] {
   return [...new Set(values)].sort();
 }
 
+function isSourceFile(path: string): boolean {
+  return /\.(?:[cm]?[jt]sx?|py)$/.test(path);
+}
+
+function isTestFile(path: string): boolean {
+  return (
+    /(^|\/)(?:__tests__|tests?)\//.test(path) ||
+    /(?:-test|\.test|\.spec)\.[cm]?[jt]sx?$/.test(path)
+  );
+}
+
 function patchLines(files: RawRecord["pullRequest"]["files"]): string[] {
   return files.flatMap((file) => file.patch?.split("\n") ?? []);
 }
@@ -136,15 +147,15 @@ for (const name of names) {
         files
           .filter(
             (file) =>
-              /\.py$/.test(file.filename) &&
-              !/(^|\/)test(s)?\//.test(file.filename) &&
+              isSourceFile(file.filename) &&
+              !isTestFile(file.filename) &&
               !/^docs\//.test(file.filename)
           )
           .map((file) => file.filename)
       ),
       tests: unique(
         files
-          .filter((file) => /(^|\/)test(s)?\//.test(file.filename))
+          .filter((file) => isTestFile(file.filename))
           .map((file) => file.filename)
       ),
       documentation: unique(
@@ -165,8 +176,14 @@ for (const name of names) {
       ),
       testsAdded: unique(
         lines
-          .filter((line) => /^\+\s*def test_/.test(line))
-          .map((line) => line.replace(/^\+\s*def\s+/, "").split("(")[0])
+          .filter((line) => /^\+\s*(?:def test_|(?:it|test)\s*\()/.test(line))
+          .map((line) =>
+            line
+              .replace(/^\+\s*(?:def\s+)?/, "")
+              .replace(/^(?:it|test)\s*\(\s*/, "")
+              .split(/[,(]/)[0]
+              .replace(/^['"]|['"]$/g, "")
+          )
       )
     },
     sourceRecordCounts: {

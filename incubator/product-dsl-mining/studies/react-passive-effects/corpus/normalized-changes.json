@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "grammarVersion": 1,
+  "changes": [
+    {
+      "id": "react-pr-14799",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/14799",
+      "summary": "React flushes synchronous work scheduled by passive effects after the effect batch instead of dropping or indefinitely delaying it.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "passive effect schedules synchronous render work",
+        "state": "effect batch has pending synchronous work",
+        "invariant": "work scheduled during an effect remains pending until the effect batch ends, then runs"
+      },
+      "applications": [
+        {
+          "production": "drain-pending-effects",
+          "bindings": {
+            "trigger": "completion of a passive effect batch",
+            "pendingWork": "synchronous renders scheduled from useEffect",
+            "completionCondition": "the effect batch has returned and its synchronous callback queue is flushed",
+            "nextBoundary": "the next externally observed render state"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "ReactDOM.render calls from useEffect update multiple roots after effects finish",
+        "synchronous effect work batches with other queued work",
+        "intermediate assertions show nested renders are not flushed during the effect callback"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-15180",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/15180",
+      "summary": "React adds a development warning for passive effects that synchronously schedule an unbounded update loop.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "transition": "passive effect repeatedly schedules another render",
+        "policy": "warn after the nested passive-update limit without crashing production",
+        "risk": "an application never reaches an idle state"
+      },
+      "applications": [
+        {
+          "production": "guard-effect-action",
+          "bindings": {
+            "action": "schedule synchronous state updates from a passive effect",
+            "allowedContext": "a bounded sequence or many updates within one effect",
+            "forbiddenContext": "repeated effect-to-render cycles exceed the nested passive-update limit",
+            "response": "development-only maximum update depth warning with component stack"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "a non-terminating useEffect loop emits the maximum-depth warning",
+        "49 nested effect cycles complete without warning",
+        "1000 updates inside one effect complete without warning"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-15650",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/15650",
+      "summary": "Discrete events flush prior passive effects before invoking handlers whose identity or behavior those effects may change.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "event": "a discrete user event arrives while passive work is pending",
+        "transition": "pending passive work to event handler invocation",
+        "invariant": "a serial event observes effects from the preceding committed update"
+      },
+      "applications": [
+        {
+          "production": "drain-pending-effects",
+          "bindings": {
+            "trigger": "entry to a discrete event or interactive update",
+            "pendingWork": "passive effects from the preceding commit",
+            "completionCondition": "the preceding passive queue is empty",
+            "nextBoundary": "user-provided discrete event handlers"
+          }
+        },
+        {
+          "production": "order-effect-phases",
+          "bindings": {
+            "predecessor": "passive effects from the preceding discrete update",
+            "successor": "handlers for the next discrete event",
+            "scope": "serial discrete events",
+            "interferenceInvariant": "the next handler cannot be one that a pending effect should already have replaced or removed"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "discrete update flushing calls flushPassiveEffects before handlers",
+        "tests show a preceding passive effect runs before the next discrete update",
+        "non-discrete scheduling does not gain the same forced boundary"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-15763",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/15763",
+      "summary": "React warns when a test causes effects outside the matching act scope and updates its own tests to declare or assert that boundary.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "actor": "test author",
+        "policy": "effect-producing test updates belong inside act",
+        "observation": "development warning identifies the component whose effect escaped"
+      },
+      "applications": [
+        {
+          "production": "guard-effect-action",
+          "bindings": {
+            "action": "queue or run a passive effect during a test update",
+            "allowedContext": "the matching renderer act scope",
+            "forbiddenContext": "an effect-producing update outside act",
+            "response": "development warning naming the affected component"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "mountEffect and updateEffect gain act-scope checks",
+        "tests either wrap effect-producing updates in act or assert the warning",
+        "server and renderer suites retain their behavior after declaring the boundary"
+      ],
+      "residualObligations": [
+        "The corpus does not establish whether every mass test rewrite was semantically necessary."
+      ]
+    },
+    {
+      "id": "react-pr-16215",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/16215",
+      "summary": "React invokes hook effects only when the finished fiber carries the passive tag and makes act drain re-entrant effect work.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "policy": "only fibers marked for passive work may invoke passive hooks",
+        "state": "act may reveal another pending passive batch",
+        "risk": "an untagged suspended fiber invokes a stale effect"
+      },
+      "applications": [
+        {
+          "production": "guard-effect-action",
+          "bindings": {
+            "action": "invoke a hook passive effect",
+            "allowedContext": "the finished fiber has the Passive effect tag",
+            "forbiddenContext": "the fiber lacks the Passive effect tag",
+            "response": "skip invocation"
+          }
+        },
+        {
+          "production": "drain-pending-effects",
+          "bindings": {
+            "trigger": "act flushes test work",
+            "pendingWork": "passive batches revealed by earlier passive batches",
+            "completionCondition": "flushPassiveEffects reports no remaining batch",
+            "nextBoundary": "act returns control to test assertions"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "commit code checks the Passive tag before calling hook effects",
+        "a Suspense regression test observes exactly one intended thrown error",
+        "act loops while flushPassiveEffects reports more work"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-16257",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/16257",
+      "summary": "Passive effects inherit low render priority but never execute above normal priority, including when flushed early.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "policy": "effect priority is min(render priority, normal priority)",
+        "state": "the render priority is retained with pending passive work",
+        "invariant": "early flushing cannot raise effect priority"
+      },
+      "applications": [
+        {
+          "production": "cap-effect-priority",
+          "bindings": {
+            "sourcePriority": "priority captured from the render that scheduled the effect",
+            "effectPriority": "priority used to execute the passive batch",
+            "ceiling": "Normal priority",
+            "lowerPriorityPolicy": "retain render priority when it is lower than Normal"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "Immediate and UserBlocking renders produce Normal effects",
+        "Normal renders produce Normal effects",
+        "Idle renders produce Idle effects",
+        "early flushing retains the priority captured from the originating render"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-16713",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/16713",
+      "summary": "React schedules the passive callback before layout effects so later event replay can be placed after passive work.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "transition": "commit schedules deferred passive callback before running layout effects",
+        "invariant": "layout work cannot cause unrelated scheduler work to be queued ahead of the passive callback",
+        "assumption": "callback scheduling order constrains later execution order"
+      },
+      "applications": [
+        {
+          "production": "order-effect-phases",
+          "bindings": {
+            "predecessor": "scheduling the passive callback during commit",
+            "successor": "invoking layout effects",
+            "scope": "one committed root",
+            "interferenceInvariant": "callbacks scheduled by layout effects cannot enter the scheduler ahead of the passive callback"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "passive callback scheduling moves before the layout phase",
+        "a scheduler integration test observes passive work before callbacks scheduled by layout effects"
+      ],
+      "residualObligations": [
+        "The intended event-replay consumer is stated but not implemented in this change."
+      ]
+    },
+    {
+      "id": "react-pr-16714",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/16714",
+      "summary": "React moves passive callback scheduling earlier again, into the mutation phase, because layout cleanup can also schedule competing work.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "transition": "mutation phase schedules passive work before cleanup and layout phases",
+        "invariant": "cleanup callbacks cannot enqueue work ahead of the passive callback",
+        "risk": "a supposedly later consumer executes before pending passive work"
+      },
+      "applications": [
+        {
+          "production": "order-effect-phases",
+          "bindings": {
+            "predecessor": "scheduling the passive callback in the mutation phase",
+            "successor": "mutation cleanup and layout effects",
+            "scope": "one committed root",
+            "interferenceInvariant": "cleanup and layout callbacks cannot schedule work ahead of passive processing"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "passive callback scheduling moves from the layout boundary into mutation",
+        "the test includes cleanup-scheduled work and still observes passive ordering"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-17347",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/17347",
+      "summary": "Before committing another root, React repeatedly flushes passive work so synchronous effect updates cannot overwrite a root that still has pending effects.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "state": "zero or more roots have pending passive effects",
+        "transition": "an effect schedules sync work that schedules another passive effect",
+        "invariant": "flush completion means no root still has pending passive effects"
+      },
+      "applications": [
+        {
+          "production": "drain-pending-effects",
+          "bindings": {
+            "trigger": "entry to another root commit",
+            "pendingWork": "passive effects and any synchronous renders they schedule across roots",
+            "completionCondition": "no root remains registered with pending passive effects",
+            "nextBoundary": "the new root commit may replace the pending-root slot"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "commit loops while flushPassiveEffects returns more work",
+        "a multi-root regression test observes effects from both roots",
+        "the rootWithPendingPassiveEffects slot is no longer overwritten while still live"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "react-pr-17925",
+      "set": "discovery",
+      "source": "https://github.com/react/react/pull/17925",
+      "summary": "React defers passive cleanup for deleted components from synchronous commit into the passive phase, behind a disabled-by-default rollout flag, while simplifying effect tags.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "transition": "unmount queues passive destroy callbacks for later flushing",
+        "policy": "new cleanup timing is controlled by a kill switch",
+        "invariant": "layout cleanup stays synchronous while passive cleanup occurs after commit"
+      },
+      "applications": [
+        {
+          "production": "relocate-effect-phase",
+          "bindings": {
+            "operation": "passive destroy callbacks for deleted fibers",
+            "fromPhase": "synchronous unmount inside commit",
+            "toPhase": "deferred passive-effects flush after commit",
+            "orderingInvariant": "layout destroy precedes commit completion; passive destroy follows commit completion"
+          }
+        },
+        {
+          "production": "gate-effect-policy",
+          "bindings": {
+            "behavior": "defer passive cleanup during unmount",
+            "control": "deferPassiveEffectCleanupDuringUnmount",
+            "default": "disabled in open-source feature flags",
+            "dependency": "the old immediate-cleanup path remains available"
+          }
+        },
+        {
+          "production": "revise-effect-implementation",
+          "bindings": {
+            "subject": "hook effect tags and mount/unmount traversal",
+            "representation": "phase and HasEffect bits with separate mount and unmount walkers",
+            "semanticDelta": "none beyond the separately gated passive cleanup timing",
+            "retainedInvariant": "only matching layout or passive effects execute in their designated phase"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "tests separate synchronous layout cleanup from deferred passive cleanup",
+        "update and deletion paths both preserve create/destroy ordering",
+        "the new timing is feature-flagged off by default",
+        "effect-tag refactoring has targeted update and error-path coverage"
+      ],
+      "residualObligations": [
+        "All-destroys-before-any-creates is named as follow-up work rather than provided here."
+      ]
+    },
+    {
+      "id": "react-pr-17947",
+      "set": "validation",
+      "source": "https://github.com/react/react/pull/17947",
+      "summary": "React drains every pending passive destroy callback before invoking any passive create callback across sibling fibers.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "transition": "release all stale effect resources, then acquire replacements",
+        "scope": "all fibers in one passive batch",
+        "invariant": "a sibling cleanup cannot overwrite a value installed by a new sibling effect"
+      },
+      "applications": [
+        {
+          "production": "order-effect-phases",
+          "bindings": {
+            "predecessor": "all pending passive destroy callbacks",
+            "successor": "all pending passive create callbacks",
+            "scope": "every fiber in one passive-effects batch",
+            "interferenceInvariant": "a stale sibling destroy cannot overwrite a ref installed by a new sibling create"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "all sibling unmount observations precede every sibling mount observation",
+        "update and replacement cases preserve the two-pass order",
+        "an error in one destroy does not silently eliminate unrelated creates"
+      ],
+      "observedEvidence": [
+        "a sibling regression test records all Unmount entries before all Mount entries",
+        "replacement of one sibling preserves the same release-before-acquire order",
+        "the error path continues remaining destroys and later creates"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "react-pr-18030",
+      "set": "validation",
+      "source": "https://github.com/react/react/pull/18030",
+      "summary": "React separates deferred-unmount cleanup and all-destroys-before-creates into independently testable feature flags with an explicit dependency.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "policy": "stage two cleanup timing changes independently",
+        "constraint": "deferred unmount cleanup is ignored unless two-pass destroy-before-create is enabled",
+        "invariant": "open-source defaults retain prior behavior"
+      },
+      "applications": [
+        {
+          "production": "gate-effect-policy",
+          "bindings": {
+            "behavior": "deferred unmount cleanup and two-pass destroy-before-create ordering",
+            "control": "two separate feature flags",
+            "default": "both disabled for the open-source build",
+            "dependency": "deferred unmount cleanup requires two-pass ordering"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "default flag values preserve the previous open-source behavior",
+        "each supported flag combination has explicit tests",
+        "the dependent behavior cannot activate without its prerequisite"
+      ],
+      "observedEvidence": [
+        "feature flag forks define both controls as disabled by default",
+        "the unmount path checks both flags for deferred cleanup",
+        "the effect suite runs variants covering enabled and disabled combinations"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "react-pr-18096",
+      "set": "validation",
+      "source": "https://github.com/react/react/pull/18096",
+      "summary": "React suppresses the generic unmounted-update warning only while that same fiber has deferred passive cleanup pending.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "state": "a fiber is structurally unmounted but still owns pending cleanup",
+        "policy": "diagnostic liveness follows cleanup ownership, not mount state alone",
+        "identity": "the pending cleanup must belong to the fiber receiving the update"
+      },
+      "applications": [
+        {
+          "production": "guard-effect-action",
+          "bindings": {
+            "action": "schedule an update after structural unmount",
+            "allowedContext": "the same fiber still owns a pending passive unmount callback",
+            "forbiddenContext": "the fiber has no pending cleanup, another fiber owns it, or cleanup is currently running",
+            "response": "suppress the generic warning only in the same-owner pending interval"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "pending cleanup permits an update without the generic warning",
+        "no pending cleanup retains the warning",
+        "a nearby forbidden case retains the warning"
+      ],
+      "observedEvidence": [
+        "same-fiber pending cleanup suppresses the warning",
+        "no passive cleanup retains the warning",
+        "pending cleanup on another fiber retains the warning",
+        "an update from inside the destroy callback still warns"
+      ],
+      "residualObligations": [
+        "The grammar does not represent owner identity across structural unmount and deferred release; that relation is carried entirely by the allowedContext binding."
+      ],
+      "validationOutcome": "compression-failure"
+    },
+    {
+      "id": "react-pr-18307",
+      "set": "validation",
+      "source": "https://github.com/react/react/pull/18307",
+      "summary": "React gives state updates made during passive cleanup a distinct diagnostic while retaining the ordinary warning after unmount.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "a passive destroy callback schedules state",
+        "policy": "distinguish an update during cleanup from a later dangling update",
+        "observation": "context-specific development warning"
+      },
+      "applications": [
+        {
+          "production": "guard-effect-action",
+          "bindings": {
+            "action": "schedule a state update after unmount",
+            "allowedContext": "none declared for an already unmounted fiber",
+            "forbiddenContext": "inside passive cleanup versus outside passive cleanup",
+            "response": "use the cleanup-specific warning inside destroy and the ordinary warning otherwise"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "an update inside passive cleanup emits the context-specific diagnostic",
+        "an update after cleanup emits the ordinary unmounted diagnostic",
+        "the diagnostic distinction does not change runtime update semantics"
+      ],
+      "observedEvidence": [
+        "flushPassiveEffects tracks whether passive work is currently executing",
+        "a destroy-callback update asserts the new cleanup-specific warning",
+        "the adjacent ordinary unmounted-update assertion remains"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "react-pr-18322",
+      "set": "validation",
+      "source": "https://github.com/react/react/pull/18322",
+      "summary": "React moves the passive-flush state flag beside executionContext and co-locates their save and restore operations without changing behavior.",
+      "delta": ["implementation"],
+      "concepts": {
+        "observation": "related execution-state variables and restoration code are co-located",
+        "invariant": "the passive-flush marker is true only during passive effect execution"
+      },
+      "applications": [
+        {
+          "production": "revise-effect-implementation",
+          "bindings": {
+            "subject": "isFlushingPassiveEffects state",
+            "representation": "module state located beside executionContext and saved/restored with it",
+            "semanticDelta": "none",
+            "retainedInvariant": "passive effect execution sets the marker and finally restores its previous value"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "only implementation placement and save/restore structure change",
+        "no new user-visible outcome is asserted",
+        "the same passive-flush interval remains represented"
+      ],
+      "observedEvidence": [
+        "one reconciler implementation file changes",
+        "the flag assignment moves into the existing execution-context try/finally region",
+        "no tests or public API files change"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    }
+  ]
+}

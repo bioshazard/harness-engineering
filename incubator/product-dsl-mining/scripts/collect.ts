@@ -57,7 +57,10 @@ function gh(path: string, options?: { accept?: string; paginate?: boolean }): un
   const args = ["api", path];
   if (options?.accept) args.push("-H", `Accept: ${options.accept}`);
   if (options?.paginate) args.push("--paginate", "--slurp");
-  const result = spawnSync("gh", args, { encoding: "utf8" });
+  const result = spawnSync("gh", args, {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024
+  });
   if (result.status !== 0) {
     throw new Error(
       `gh ${args.join(" ")} failed: ${result.stderr.trim()}`

@@ -2,12 +2,13 @@
 
 ## Evidence base
 
-Two historical corpora were studied:
+Three historical corpora were studied:
 
 | Corpus | Discovery | Validation | Compression success |
 | --- | ---: | ---: | ---: |
 | urllib3 redirects and retries | 10 | 5 | 4/5 |
 | Starlette application lifespan | 10 | 5 | 3/5 |
+| React passive effects | 10 | 5 | 4/5 |
 
 Each study used merged pull requests from before common AI-assisted
 development. Discovery and validation sets were chronological. The studies
@@ -65,10 +66,21 @@ Each phase has an explicit outcome:
 complete | failed
 ```
 
-This structure predicts ordering, failure signaling, invalid-phase, and
-ownership tests better than a generic `preserve-invariant` label.
+React independently adds a replacement form:
 
-## Important counterexample
+```text
+release every stale effect in scope
+  -> acquire every replacement effect in scope
+```
+
+The scope is normative. Per-component ordering is insufficient when one
+sibling's cleanup can overwrite a value installed by another sibling.
+
+Together these forms predict ordering, failure signaling, invalid-phase,
+ownership, and cross-resource interference tests better than a generic
+`preserve-invariant` label.
+
+## Repeated counterexample
 
 Correct phase order does not guarantee usable resources.
 
@@ -89,8 +101,21 @@ setup context identity
   == teardown context identity
 ```
 
-Lifecycle meaning can therefore require both temporal order and identity
-continuity.
+React #18096 repeats the shape in another substrate:
+
+```text
+structural unmount
+  -> same fiber owns deferred cleanup
+  -> cleanup completes
+```
+
+The correct warning depends on whether cleanup belongs to the same fiber, a
+different fiber, no fiber, or is currently running. Mount state and phase order
+alone are insufficient.
+
+Lifecycle meaning can therefore require temporal order, scope, and subject
+identity continuity. The repeated abstract relation is identity across phases;
+the concrete identity type remains domain-specific.
 
 ## Unconfirmed candidate
 
@@ -103,11 +128,12 @@ capture position
   -> repeat or fail
 ```
 
-This form did not recur in the Starlette corpus. It remains a candidate, not a
-shared grammar production.
+This form did not recur in either the Starlette or React corpus. It remains a
+candidate, not a shared grammar production.
 
-Context affinity also appears strongly in only one held-out Starlette change.
-It remains provisional until another domain reproduces it.
+React reproduces the broader identity-continuity problem, but not event-loop
+identity specifically. Keep concrete context, task, fiber, resource, and
+transaction identity types explicit rather than collapsing them prematurely.
 
 ## Current grammar boundary
 
@@ -141,22 +167,29 @@ lifecycle
   phases: before -> active -> after
   outcome: complete | failed
   authority: owner
+  scope: affected subjects (candidate)
   continuity:
-    context identity: candidate
+    subject identity: repeated
+    context identity: typed candidate
     resource identity: candidate
 ```
 
-Only phases, outcomes, and authority have repeated support. Continuity remains
-provisional.
+Phases, outcomes, authority, broader lifecycle ordering, and abstract
+subject-identity continuity have repeated support. Scoped
+release-before-acquire and concrete identity types remain provisional.
 
 ## Next earned test
 
-Use a third domain and a second annotator. Look specifically for:
+The third domain is complete. The next highest-value test is a second annotator
+using the frozen corpora and guides. Measure agreement on:
 
-- context or resource identity across phases;
-- capture/restore replay;
-- acquire/use/release;
-- prepare/commit/rollback; and
-- whether two annotators choose the same production and evidence obligations.
+- delta classes;
+- production selection;
+- role boundaries;
+- predicted evidence obligations; and
+- compression success versus residual obligation.
+
+A fourth domain should target transactions or resource pools to distinguish
+subject, context, and resource identity and to test prepare/commit/rollback.
 
 Do not build a compiler before these relations recur.

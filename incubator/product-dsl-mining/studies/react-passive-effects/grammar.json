@@ -1,0 +1,90 @@
+{
+  "name": "provisional-passive-effect-change-grammar",
+  "version": 1,
+  "status": "candidate",
+  "derivedOnlyFrom": [
+    "react-pr-14799",
+    "react-pr-15180",
+    "react-pr-15650",
+    "react-pr-15763",
+    "react-pr-16215",
+    "react-pr-16257",
+    "react-pr-16713",
+    "react-pr-16714",
+    "react-pr-17347",
+    "react-pr-17925"
+  ],
+  "composition": "A passive-effect change is one or more production applications plus explicit residual obligations.",
+  "productions": [
+    {
+      "id": "drain-pending-effects",
+      "meaning": "Complete pending and re-entrantly scheduled effect work before crossing an observable boundary.",
+      "roles": ["trigger", "pendingWork", "completionCondition", "nextBoundary"],
+      "predictsEvidence": [
+        "pending effects run before the named boundary",
+        "synchronous work scheduled by effects is preserved",
+        "re-entrant effect work drains until the completion condition holds"
+      ]
+    },
+    {
+      "id": "order-effect-phases",
+      "meaning": "Order one effect phase before another across a declared scope to prevent interference.",
+      "roles": ["predecessor", "successor", "scope", "interferenceInvariant"],
+      "predictsEvidence": [
+        "the predecessor runs before the successor",
+        "no successor in scope runs before every required predecessor",
+        "the named interference is absent"
+      ]
+    },
+    {
+      "id": "guard-effect-action",
+      "meaning": "Permit or diagnose an effect action according to its execution context.",
+      "roles": ["action", "allowedContext", "forbiddenContext", "response"],
+      "predictsEvidence": [
+        "the action proceeds in an allowed context",
+        "the forbidden context produces the declared response",
+        "a nearby allowed case does not produce a false positive"
+      ]
+    },
+    {
+      "id": "cap-effect-priority",
+      "meaning": "Derive effect priority from render priority under an upper bound.",
+      "roles": ["sourcePriority", "effectPriority", "ceiling", "lowerPriorityPolicy"],
+      "predictsEvidence": [
+        "high-priority renders produce effects at the ceiling",
+        "normal-priority renders produce normal-priority effects",
+        "lower-priority renders retain their lower priority"
+      ]
+    },
+    {
+      "id": "relocate-effect-phase",
+      "meaning": "Move an effect operation from one execution phase to another.",
+      "roles": ["operation", "fromPhase", "toPhase", "orderingInvariant"],
+      "predictsEvidence": [
+        "the operation no longer runs in the old phase",
+        "the operation runs in the new phase",
+        "neighboring phases retain the declared order"
+      ]
+    },
+    {
+      "id": "gate-effect-policy",
+      "meaning": "Control an effect semantic change behind an explicit rollout policy.",
+      "roles": ["behavior", "control", "default", "dependency"],
+      "predictsEvidence": [
+        "the default preserves prior behavior",
+        "enabling the control selects the new behavior",
+        "invalid control dependencies are prevented or documented"
+      ]
+    },
+    {
+      "id": "revise-effect-implementation",
+      "meaning": "Change effect representation or code placement without changing declared behavior.",
+      "roles": ["subject", "representation", "semanticDelta", "retainedInvariant"],
+      "predictsEvidence": [
+        "the implementation structure changes",
+        "behavioral tests do not require new outcomes",
+        "the retained invariant remains represented"
+      ]
+    }
+  ]
+}
