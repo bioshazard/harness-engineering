@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "repository": {
+    "owner": "urllib3",
+    "name": "urllib3",
+    "url": "https://github.com/urllib3/urllib3"
+  },
+  "feature": "redirect handling and retry policy",
+  "cutoff": "2021-06-19T11:28:34Z",
+  "selection": {
+    "discoveryCount": 10,
+    "validationCount": 5,
+    "rules": [
+      "The pull request was merged.",
+      "The pull request directly changes, reorganizes, or tests redirect behavior or its shared retry policy.",
+      "The pull request merged no later than the cutoff.",
+      "The validation pull requests merged after every discovery pull request."
+    ]
+  },
+  "changes": [
+    { "number": 85, "set": "discovery", "references": [8, 11] },
+    { "number": 151, "set": "discovery", "references": [149] },
+    { "number": 180, "set": "discovery", "references": [] },
+    { "number": 243, "set": "discovery", "references": [] },
+    { "number": 326, "set": "discovery", "references": [260] },
+    { "number": 464, "set": "discovery", "references": [] },
+    { "number": 481, "set": "discovery", "references": [] },
+    { "number": 553, "set": "discovery", "references": [] },
+    { "number": 720, "set": "discovery", "references": [] },
+    { "number": 848, "set": "discovery", "references": [576, 578] },
+    { "number": 1039, "set": "validation", "references": [459] },
+    { "number": 1146, "set": "validation", "references": [] },
+    { "number": 1346, "set": "validation", "references": [1316] },
+    { "number": 1511, "set": "validation", "references": [1510] },
+    { "number": 2272, "set": "validation", "references": [] }
+  ]
+}

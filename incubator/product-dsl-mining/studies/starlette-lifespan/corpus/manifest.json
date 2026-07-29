@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "repository": {
+    "owner": "Kludex",
+    "name": "starlette",
+    "url": "https://github.com/Kludex/starlette"
+  },
+  "feature": "ASGI application lifespan",
+  "cutoff": "2021-07-15T16:13:43Z",
+  "selection": {
+    "discoveryCount": 10,
+    "validationCount": 5,
+    "rules": [
+      "The pull request was merged.",
+      "The pull request directly changes, reorganizes, tests, or documents application lifespan behavior.",
+      "The pull request merged no later than the cutoff.",
+      "The validation pull requests merged after every discovery pull request."
+    ]
+  },
+  "changes": [
+    { "number": 98, "set": "discovery", "references": [64] },
+    { "number": 134, "set": "discovery", "references": [130] },
+    { "number": 165, "set": "discovery", "references": [] },
+    { "number": 225, "set": "discovery", "references": [] },
+    { "number": 348, "set": "discovery", "references": [330] },
+    { "number": 401, "set": "discovery", "references": [] },
+    { "number": 405, "set": "discovery", "references": [] },
+    { "number": 451, "set": "discovery", "references": [] },
+    { "number": 488, "set": "discovery", "references": [486] },
+    { "number": 799, "set": "discovery", "references": [785] },
+    { "number": 1055, "set": "validation", "references": [] },
+    { "number": 1157, "set": "validation", "references": [811] },
+    { "number": 1213, "set": "validation", "references": [] },
+    { "number": 1227, "set": "validation", "references": [1138, 1205] },
+    { "number": 1110, "set": "validation", "references": [799] }
+  ]
+}

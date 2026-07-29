@@ -1,0 +1,80 @@
+{
+  "name": "provisional-lifecycle-change-grammar",
+  "version": 1,
+  "status": "candidate",
+  "derivedOnlyFrom": [
+    "starlette-pr-98",
+    "starlette-pr-134",
+    "starlette-pr-165",
+    "starlette-pr-225",
+    "starlette-pr-348",
+    "starlette-pr-401",
+    "starlette-pr-405",
+    "starlette-pr-451",
+    "starlette-pr-488",
+    "starlette-pr-799"
+  ],
+  "composition": "A lifecycle change is one or more production applications plus explicit residual obligations.",
+  "productions": [
+    {
+      "id": "bracket-availability",
+      "meaning": "Place an active interval between completed setup and completed teardown.",
+      "roles": ["beforePhase", "activeInterval", "afterPhase", "orderingInvariant"],
+      "predictsEvidence": [
+        "setup completes before active work",
+        "teardown has not run during active work",
+        "teardown completes after active work exits"
+      ]
+    },
+    {
+      "id": "translate-phase-signal",
+      "meaning": "Change the external message vocabulary for a lifecycle phase.",
+      "roles": ["incoming", "acceptedAliases", "outgoing", "retirementPolicy"],
+      "predictsEvidence": [
+        "each accepted input selects the same phase",
+        "the matching completion signal is emitted",
+        "retired input is rejected or explicitly deprecated"
+      ]
+    },
+    {
+      "id": "relocate-lifecycle-owner",
+      "meaning": "Move responsibility for lifecycle protocol execution across a boundary.",
+      "roles": ["operation", "from", "to", "forwardingBoundary"],
+      "predictsEvidence": [
+        "public lifecycle behavior remains",
+        "the old owner no longer executes the protocol",
+        "the new owner forwards or handles boundary messages"
+      ]
+    },
+    {
+      "id": "reject-illegal-phase",
+      "meaning": "Reject a scope, transition, or phase cardinality outside the lifecycle protocol.",
+      "roles": ["protocolState", "allowedNext", "forbidden", "failure"],
+      "predictsEvidence": [
+        "an allowed sequence",
+        "a forbidden sequence or scope",
+        "the declared failure at the boundary"
+      ]
+    },
+    {
+      "id": "signal-phase-outcome",
+      "meaning": "Emit distinct completion and failure outcomes for a lifecycle phase.",
+      "roles": ["phase", "successSignal", "failureSignal", "diagnostic"],
+      "predictsEvidence": [
+        "success emits completion",
+        "failure emits failure instead of completion",
+        "failure preserves a diagnostic and aborts availability"
+      ]
+    },
+    {
+      "id": "revise-lifecycle-evidence",
+      "meaning": "Move or revise tests or documentation without changing lifecycle behavior.",
+      "roles": ["subject", "artifact", "semanticDelta", "retainedClaim"],
+      "predictsEvidence": [
+        "the artifact changes",
+        "runtime implementation is unchanged",
+        "the retained claim remains represented"
+      ]
+    }
+  ]
+}

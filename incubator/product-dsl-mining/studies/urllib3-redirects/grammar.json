@@ -1,0 +1,85 @@
+{
+  "name": "provisional-product-change-grammar",
+  "version": 1,
+  "status": "candidate",
+  "derivedOnlyFrom": [
+    "urllib3-pr-85",
+    "urllib3-pr-151",
+    "urllib3-pr-180",
+    "urllib3-pr-243",
+    "urllib3-pr-326",
+    "urllib3-pr-464",
+    "urllib3-pr-481",
+    "urllib3-pr-553",
+    "urllib3-pr-720",
+    "urllib3-pr-848"
+  ],
+  "composition": "A change is one or more production applications plus explicit residual obligations.",
+  "deltaClasses": [
+    "semantic",
+    "architectural",
+    "implementation"
+  ],
+  "productions": [
+    {
+      "id": "recognize-trigger",
+      "meaning": "Change which observed input or event starts an existing transition.",
+      "roles": ["trigger", "transition", "included", "excluded"],
+      "predictsEvidence": [
+        "one newly included trigger example",
+        "one excluded near-neighbor example",
+        "the existing transition outcome"
+      ]
+    },
+    {
+      "id": "constrain-transition",
+      "meaning": "Add or change a guard, budget, policy, or terminal outcome for a transition.",
+      "roles": ["transition", "constraint", "allowedOutcome", "blockedOutcome"],
+      "predictsEvidence": [
+        "an allowed boundary example",
+        "a blocked or exhausted boundary example",
+        "the selected terminal outcome"
+      ]
+    },
+    {
+      "id": "transform-message",
+      "meaning": "Change a request, response, or other message before an effect or transition.",
+      "roles": ["message", "rule", "scope", "preservedFields"],
+      "predictsEvidence": [
+        "the transformed value in scope",
+        "an unaffected value or out-of-scope example",
+        "the downstream observable result"
+      ]
+    },
+    {
+      "id": "relocate-authority",
+      "meaning": "Move responsibility for an operation across a module boundary.",
+      "roles": ["operation", "from", "to", "retainedBehavior"],
+      "predictsEvidence": [
+        "behavior parity at the public boundary",
+        "the old owner no longer performs the operation",
+        "the new owner handles boundary-specific cases"
+      ]
+    },
+    {
+      "id": "preserve-invariant",
+      "meaning": "Require a property to remain true across a transition or representation change.",
+      "roles": ["invariant", "across", "counterexample", "failureOutcome"],
+      "predictsEvidence": [
+        "a regression counterexample",
+        "the preserved property after the transition",
+        "the declared failure outcome when preservation is impossible"
+      ]
+    },
+    {
+      "id": "expose-observation",
+      "meaning": "Add or refine product-visible evidence about a completed or failed transition.",
+      "roles": ["observation", "recipient", "sourceEvent", "retention"],
+      "predictsEvidence": [
+        "observation availability",
+        "observation fidelity to its source event",
+        "retention or size behavior"
+      ]
+    }
+  ]
+}
