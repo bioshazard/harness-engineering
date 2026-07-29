@@ -27,6 +27,7 @@ not a final Product DSL.
 6. [`studies/starlette-lifespan/`](./studies/starlette-lifespan/)
 7. [`studies/react-passive-effects/`](./studies/react-passive-effects/)
 8. [`experiments/react-18554/`](./experiments/react-18554/)
+9. [`petri-net-yawl-projections.md`](./petri-net-yawl-projections.md)
 
 Each study keeps its selection rules, normalized corpus, grammar, and
 validation report. Raw GitHub records and generated reconstructions are local
