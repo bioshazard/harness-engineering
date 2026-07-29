@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "crust": "bun scripts/crust.mjs",
+    "auto-handoff": "bun scripts/auto-handoff.mjs",
     "test:live": "bun scripts/live-pi.mjs",
     "skills:install": "bun scripts/install-skills.mjs"
   },
@@ -21,5 +22,10 @@
     "@types/node": "24.12.4",
     "skills": "1.5.17",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@earendil-works/pi-agent-core": "0.80.6",
+    "@earendil-works/pi-ai": "0.80.6",
+    "@earendil-works/pi-tui": "0.80.6"
   }
 }
