@@ -1,0 +1,11 @@
+{
+  "name": "formalism-managed-todo-cli",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun check.ts",
+    "test": "bun test test/",
+    "todo": "bun src/cli.ts",
+    "typecheck": "bun run --cwd ../../../.. typecheck"
+  }
+}

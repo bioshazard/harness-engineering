@@ -1,0 +1,1025 @@
+{
+  "meaning": "supported-relative-to-governed-contract",
+  "contractRootHash": "6772bb61ee52f80139559d45cf2abc821e51cbe9d17f1b27e3de71a230ce5f04",
+  "approvedCapsuleHashes": {
+    "product.todo-cli": "b7bea484ceae4ed851faad90f0d0aec427f7c578f9c918d1330a96eeca8c700c",
+    "capability.manage-todos": "40406de120756293562742ac124c24ee8e1c42ae33df4395ed496370fbfa1341",
+    "operation.add": "d52546180ad13eedf164c1b0d4083e8a90b022febe7e7bfce3af0864db1d85f6",
+    "operation.list": "4ece77f60d7d720fa3af860014a3e16ab0468d35992b3f43b9b5980a4503d8d7",
+    "operation.complete": "43327fa80523310ee6087ac6a7f0cd9a6508e71976e491399a3134619475f21e",
+    "operation.rename": "1ddf86f73a1a9059fe9a110bb07a68b66661c83a03fce9810d9fe192ddd8b9a0"
+  },
+  "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+  "rootReceiptHash": "a8a5594277431c96ba59e07d5f6548b3a084b71b4c04a1781572c2e0f6709dfc",
+  "receipts": [
+    {
+      "capsuleId": "product.todo-cli",
+      "kind": "product",
+      "status": "supported",
+      "contractHash": "b7bea484ceae4ed851faad90f0d0aec427f7c578f9c918d1330a96eeca8c700c",
+      "dependencyReceiptHashes": [
+        "8d41ffeb83129194a6ecfdb63cff6cf980969cd03b655255f8147c048f6059c1"
+      ],
+      "evidence": [
+        {
+          "id": "approval-product.todo-cli.coverage",
+          "status": "supported",
+          "summary": "Approved by example-protected-contract-owner in the authority lock.",
+          "requirementId": "requirement.product.todo-cli.coverage",
+          "obligationId": "product.todo-cli.coverage",
+          "projectionHash": "670820c7bfe91bf2cb2af2e78e86ac956f1de07fac83f45c4c93b92fd9701cfd",
+          "kind": "approval",
+          "adapter": "authority-lock/v1",
+          "assurance": 1,
+          "producerId": "authority.contract-owner",
+          "producerHash": "example-protected-approval-channel-v1",
+          "subjectHash": "example-protected-approval-channel-v1"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.product.todo-cli.coverage"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "approved"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "Deletion, priorities, dates, and ordering promises."
+      ],
+      "receiptHash": "a8a5594277431c96ba59e07d5f6548b3a084b71b4c04a1781572c2e0f6709dfc"
+    },
+    {
+      "capsuleId": "capability.manage-todos",
+      "kind": "capability",
+      "status": "supported",
+      "contractHash": "40406de120756293562742ac124c24ee8e1c42ae33df4395ed496370fbfa1341",
+      "dependencyReceiptHashes": [
+        "bca6eea8615916c3576657c2a8569001bdf85bdbd1b9ee0df485169ce3948105",
+        "e645a6a9c2a011745c6a1d65d271cbf432647773b2e6ab0e98ab2068cba62f1c",
+        "2504ebb10bcf47294ce57c83d01748e0cec1cf22a436940aae2d0c024bb81832",
+        "640d6598a44a4fba57414605468671564dac4d7278326ecf9014358d493e5893"
+      ],
+      "evidence": [
+        {
+          "id": "approval-capability.manage-todos.coverage",
+          "status": "supported",
+          "summary": "Approved by example-protected-contract-owner in the authority lock.",
+          "requirementId": "requirement.capability.manage-todos.coverage",
+          "obligationId": "capability.manage-todos.coverage",
+          "projectionHash": "70283375693aab89117830b2b6b934cf6daff2c10779b31afa1b9c0055358ceb",
+          "kind": "approval",
+          "adapter": "authority-lock/v1",
+          "assurance": 1,
+          "producerId": "authority.contract-owner",
+          "producerHash": "example-protected-approval-channel-v1",
+          "subjectHash": "example-protected-approval-channel-v1"
+        },
+        {
+          "id": "cli-lifecycle",
+          "status": "supported",
+          "summary": "Add, rename, complete, list, and reload compose with stable locality.",
+          "requirementId": "requirement.capability.manage-todos.lifecycle",
+          "obligationId": "capability.manage-todos.lifecycle",
+          "projectionHash": "cafba0f2326d11a60b891bda53a664f0644d0de4ef7e1d79a0542e68cb608f04",
+          "kind": "integration-test",
+          "adapter": "bun-lifecycle-test/v1",
+          "assurance": 3,
+          "producerId": "conformance.cli",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        },
+        {
+          "id": "source-capability.manage-todos",
+          "status": "supported",
+          "summary": "14 source-closure files bound by SHA-256.",
+          "details": {
+            "src/cli-app.ts": "55e9aca25ec7877976e4242599039b000d3f19923f647671909a20e26ab920fb",
+            "src/cli.ts": "2134f991070f758c5d3fd173e13e8a622568f9653a348b19704ae017daab0e77",
+            "src/commands/add.ts": "55e14d2aebf16310f56878dcea6b4eb0366cb39c77a21a01a93d5cee4d45c678",
+            "src/commands/complete.ts": "28028aeb5c4e0e9d4e54bf0254ce73fe85e40f33ea79c6bd54ca5b146169c3cd",
+            "src/commands/index.ts": "6f70726c8697aec8d44f78d3489f9a1e2bbda1b33054477d6138968363e8195a",
+            "src/commands/list.ts": "14d088c1cd09ae51b5db54e99f72b53ba39a435731068e1cd7ff53624afedb0a",
+            "src/commands/rename.ts": "4c6b810c3461701ba46931d111cdf126682f54597dca3fa86bfeabbbd02394b4",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/add.ts": "eba30ab26981940249ee3d5e062d1f1ae40e20bd4e6c0d9201bfba987a9d9178",
+            "src/operations/complete.ts": "df9473130815dd36b561bf51c95a36e2c2393bdf35e8a6f08a6e201f9727aee5",
+            "src/operations/list.ts": "2cc01f216a6c1a7b9b368526633a09628ab1a7f77f49201d339276b1cb6c0ea1",
+            "src/operations/rename.ts": "746d0561042c5ad1692888b9866ba8511e97eab19212ae9799f9ea276bd15e7d",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.capability.manage-todos.dispatch",
+          "obligationId": "capability.manage-todos.dispatch",
+          "projectionHash": "fa416546a5f4c924bb2ef6a47f26deaf2cac6339477273066b65cce98bfee767",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "de02c318a2d0ae7ff911133551799f2acb4ea0556e1b73a375bca86582affe5d"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.capability.manage-todos.coverage",
+        "requirement.capability.manage-todos.dispatch",
+        "requirement.capability.manage-todos.lifecycle"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "approved"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "8d41ffeb83129194a6ecfdb63cff6cf980969cd03b655255f8147c048f6059c1"
+    },
+    {
+      "capsuleId": "operation.add",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "d52546180ad13eedf164c1b0d4083e8a90b022febe7e7bfce3af0864db1d85f6",
+      "dependencyReceiptHashes": [
+        "7278661b2aab9eadf0c8b2281e8914c91b8fe4e98f09a14748cd60d9c379941c"
+      ],
+      "evidence": [
+        {
+          "id": "cli-add",
+          "status": "supported",
+          "summary": "Add persists one stable todo across invocations.",
+          "requirementId": "requirement.operation.add.persistent-cli",
+          "obligationId": "operation.add.persistent-cli",
+          "projectionHash": "d403f76ead67dcf961360c33d76a76e0d9cec63abd0c2cc801c7824ebfcf2a2b",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.operation.add.persistent-cli"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "approved"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "bca6eea8615916c3576657c2a8569001bdf85bdbd1b9ee0df485169ce3948105"
+    },
+    {
+      "capsuleId": "module.add-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "700276881f80058affd75099a9ce03ce529c45d017c90b1b05fc375271b28a97",
+      "dependencyReceiptHashes": [
+        "b1b269533f0a2556ae042fdf54dc12add321973707c9b811a207d9c48ece95c3"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "requirementId": "requirement.module.add-flow.effects",
+          "obligationId": "module.add-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.module.add-flow.effects"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "7278661b2aab9eadf0c8b2281e8914c91b8fe4e98f09a14748cd60d9c379941c"
+    },
+    {
+      "capsuleId": "implementation.add",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "de97600ff30a460ed45a839afa7456ad84e9915a53b07f575ef5d49a0b2eef96",
+      "dependencyReceiptHashes": [
+        "76d009f7ec63148c857eb844a55415bff098cf245165ff8c24478ecb1cf1f03c"
+      ],
+      "evidence": [
+        {
+          "id": "finite-add",
+          "status": "supported",
+          "summary": "Add preserves every prior todo in all 15 bounded states.",
+          "requirementId": "requirement.implementation.add.bounded-model",
+          "obligationId": "implementation.add.bounded-model",
+          "projectionHash": "1ca32b08511269aea9c4ad7b87d1dc6d9db0e3018e384e323380a7052ac6ef5c",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.implementation.add.bounded-model"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States beyond three todos."
+      ],
+      "receiptHash": "b1b269533f0a2556ae042fdf54dc12add321973707c9b811a207d9c48ece95c3"
+    },
+    {
+      "capsuleId": "code.add",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "bb7db76ed25e11a7e4854dd7a33dfd842b2ab1b6c2172390df8f0d5d0e35ae6d",
+      "dependencyReceiptHashes": [
+        "8e804c1b2b6378669642ef30fc98ae1290889f0c3db0973cf0f0aa0cd28506aa"
+      ],
+      "evidence": [
+        {
+          "id": "source-code.add",
+          "status": "supported",
+          "summary": "5 source-closure files bound by SHA-256.",
+          "details": {
+            "src/commands/add.ts": "55e14d2aebf16310f56878dcea6b4eb0366cb39c77a21a01a93d5cee4d45c678",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/add.ts": "eba30ab26981940249ee3d5e062d1f1ae40e20bd4e6c0d9201bfba987a9d9178",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.code.add.bound",
+          "obligationId": "code.add.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "c787a1675abd163e6d3f16884508518b55c3b7e3edcad53106a5d9e94bca96d6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.code.add.bound"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [],
+      "assumptions": [],
+      "unmodeled": [
+        "Transitive Bun and operating-system binary provenance."
+      ],
+      "receiptHash": "76d009f7ec63148c857eb844a55415bff098cf245165ff8c24478ecb1cf1f03c"
+    },
+    {
+      "capsuleId": "operation.list",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "4ece77f60d7d720fa3af860014a3e16ab0468d35992b3f43b9b5980a4503d8d7",
+      "dependencyReceiptHashes": [
+        "27607d85004c3f3c80c3bbca9568e38b5304135d3505f0654c9d118a70301746"
+      ],
+      "evidence": [
+        {
+          "id": "cli-list",
+          "status": "supported",
+          "summary": "List renders identity and status without writes.",
+          "requirementId": "requirement.operation.list.persistent-cli",
+          "obligationId": "operation.list.persistent-cli",
+          "projectionHash": "ad2a1329cdc2aa80f859121afea0d68a30c4f2bd9ccf91617e04b98ba43ef2e4",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.operation.list.persistent-cli"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "approved"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "2504ebb10bcf47294ce57c83d01748e0cec1cf22a436940aae2d0c024bb81832"
+    },
+    {
+      "capsuleId": "module.list-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "02d462c9b20c01cdde8955ea788a755cbd6ff02c43c3ff1d704b9a6fc45ef8df",
+      "dependencyReceiptHashes": [
+        "6ebbbdb46b9d81d239cfcdf51000bdbb1a6773a35670450ec6cd141d8725ff77"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "requirementId": "requirement.module.list-flow.effects",
+          "obligationId": "module.list-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.module.list-flow.effects"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "27607d85004c3f3c80c3bbca9568e38b5304135d3505f0654c9d118a70301746"
+    },
+    {
+      "capsuleId": "implementation.list",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "0764110f0291ae73104d38b6dbd50885e8053b0a3b4dbc8a49ad9cd295c59616",
+      "dependencyReceiptHashes": [
+        "f5563ff801efda1bdcd90e683d34490180057c0d0e2646997c7edbec2196e204"
+      ],
+      "evidence": [
+        {
+          "id": "finite-list",
+          "status": "supported",
+          "summary": "List observes without mutation in all 15 bounded states.",
+          "requirementId": "requirement.implementation.list.bounded-model",
+          "obligationId": "implementation.list.bounded-model",
+          "projectionHash": "edca6ad2c98e1414ebf23e746e27c1ec0a1bbba607b71465ae374db2cfbc6b0e",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.implementation.list.bounded-model"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States beyond three todos."
+      ],
+      "receiptHash": "6ebbbdb46b9d81d239cfcdf51000bdbb1a6773a35670450ec6cd141d8725ff77"
+    },
+    {
+      "capsuleId": "code.list",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "c390a03eeda8163bae1a7233553b28de45ef92a30e56d077b12a5b7a399dfea8",
+      "dependencyReceiptHashes": [
+        "8e804c1b2b6378669642ef30fc98ae1290889f0c3db0973cf0f0aa0cd28506aa"
+      ],
+      "evidence": [
+        {
+          "id": "source-code.list",
+          "status": "supported",
+          "summary": "5 source-closure files bound by SHA-256.",
+          "details": {
+            "src/commands/list.ts": "14d088c1cd09ae51b5db54e99f72b53ba39a435731068e1cd7ff53624afedb0a",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/list.ts": "2cc01f216a6c1a7b9b368526633a09628ab1a7f77f49201d339276b1cb6c0ea1",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.code.list.bound",
+          "obligationId": "code.list.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "f9cb9effedb58c06a2a7858b68c05749261f5059b7d2685df1d77fe7e1a00526"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.code.list.bound"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [],
+      "assumptions": [],
+      "unmodeled": [
+        "Transitive Bun and operating-system binary provenance."
+      ],
+      "receiptHash": "f5563ff801efda1bdcd90e683d34490180057c0d0e2646997c7edbec2196e204"
+    },
+    {
+      "capsuleId": "operation.complete",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "43327fa80523310ee6087ac6a7f0cd9a6508e71976e491399a3134619475f21e",
+      "dependencyReceiptHashes": [
+        "52c2a0c2dbc30d095175e1e4fa10779e0f8050617e1385d8ebc7bb8c2588a67f"
+      ],
+      "evidence": [
+        {
+          "id": "cli-complete",
+          "status": "supported",
+          "summary": "Complete persists the target and preserves its sibling.",
+          "requirementId": "requirement.operation.complete.persistent-cli",
+          "obligationId": "operation.complete.persistent-cli",
+          "projectionHash": "679dbd7e8241b3210380bfd37c90e827f917d544a49016c57c165541403bf758",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.operation.complete.persistent-cli"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "approved"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "e645a6a9c2a011745c6a1d65d271cbf432647773b2e6ab0e98ab2068cba62f1c"
+    },
+    {
+      "capsuleId": "module.complete-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "a4e4be5bd0f660c5cb011272e87e77fbada72c1b7451b60fff53648c35598d63",
+      "dependencyReceiptHashes": [
+        "b7696c3f0f465438e8041270462256f75d2b7e5aacc9c576dd82f93969383827"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "requirementId": "requirement.module.complete-flow.effects",
+          "obligationId": "module.complete-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.module.complete-flow.effects"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "52c2a0c2dbc30d095175e1e4fa10779e0f8050617e1385d8ebc7bb8c2588a67f"
+    },
+    {
+      "capsuleId": "implementation.complete",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "8330f7d551086e4161599c9c948d33a2184425315d637c1c0891c9e106283df5",
+      "dependencyReceiptHashes": [
+        "174a35ee84b2f898ede774fc0579e3359080da015e1d5a57d98cc4f67da31d0a"
+      ],
+      "evidence": [
+        {
+          "id": "finite-complete",
+          "status": "supported",
+          "summary": "Complete matches the contract for all 49 bounded state-target pairs.",
+          "requirementId": "requirement.implementation.complete.bounded-model",
+          "obligationId": "implementation.complete.bounded-model",
+          "projectionHash": "306261ec961e31492d1ae9b27b7640e6e10599466c598bd3d49bcef3ca3445c5",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.implementation.complete.bounded-model"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States beyond three todos."
+      ],
+      "receiptHash": "b7696c3f0f465438e8041270462256f75d2b7e5aacc9c576dd82f93969383827"
+    },
+    {
+      "capsuleId": "code.complete",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "a266d4636d7156a31e5b12a7955f4583c95e364813dcb8818603a2d76d1b748c",
+      "dependencyReceiptHashes": [
+        "8e804c1b2b6378669642ef30fc98ae1290889f0c3db0973cf0f0aa0cd28506aa"
+      ],
+      "evidence": [
+        {
+          "id": "source-code.complete",
+          "status": "supported",
+          "summary": "5 source-closure files bound by SHA-256.",
+          "details": {
+            "src/commands/complete.ts": "28028aeb5c4e0e9d4e54bf0254ce73fe85e40f33ea79c6bd54ca5b146169c3cd",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/complete.ts": "df9473130815dd36b561bf51c95a36e2c2393bdf35e8a6f08a6e201f9727aee5",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.code.complete.bound",
+          "obligationId": "code.complete.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "948c5c810f95737cb2074a2d23d12984658890ac813e9a87d4f48e7ab95fa9b7"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.code.complete.bound"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [],
+      "assumptions": [],
+      "unmodeled": [
+        "Transitive Bun and operating-system binary provenance."
+      ],
+      "receiptHash": "174a35ee84b2f898ede774fc0579e3359080da015e1d5a57d98cc4f67da31d0a"
+    },
+    {
+      "capsuleId": "operation.rename",
+      "kind": "operation",
+      "status": "supported",
+      "contractHash": "1ddf86f73a1a9059fe9a110bb07a68b66661c83a03fce9810d9fe192ddd8b9a0",
+      "dependencyReceiptHashes": [
+        "ac19a89a5d96c1b951c2dd7cecef4cda12aef2b7116e5558be4ccaf4649444dd"
+      ],
+      "evidence": [
+        {
+          "id": "cli-rename",
+          "status": "supported",
+          "summary": "Rename persists text while preserving identity, status, and sibling.",
+          "requirementId": "requirement.operation.rename.persistent-cli",
+          "obligationId": "operation.rename.persistent-cli",
+          "projectionHash": "dc08ea32d01690d9af5f3b0b64486a420b4b4ac5f93f1c3ba3612b7898bdd531",
+          "kind": "integration-test",
+          "adapter": "bun-integration-test/v1",
+          "assurance": 2,
+          "producerId": "conformance.cli",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.operation.rename.persistent-cli"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "approved"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "640d6598a44a4fba57414605468671564dac4d7278326ecf9014358d493e5893"
+    },
+    {
+      "capsuleId": "module.rename-flow",
+      "kind": "module",
+      "status": "supported",
+      "contractHash": "e2a05d18b0d7619e776c5bd83e5f21903e4ee82b45079ce84ee764d796ade41c",
+      "dependencyReceiptHashes": [
+        "bcac7d94604cc1ee4315ab1fa9cde1dd32f29d710532be3d29063ab26b02b106"
+      ],
+      "evidence": [
+        {
+          "id": "effect-boundary",
+          "status": "supported",
+          "summary": "Only TodoStore possesses filesystem capabilities.",
+          "requirementId": "requirement.module.rename-flow.effects",
+          "obligationId": "module.rename-flow.effects",
+          "projectionHash": "8963cc5e91f694aef1e37e7332b7f5c2edda228507c8fa9ce29d57ff674fba73",
+          "kind": "static-check",
+          "adapter": "typescript-source-scan/v1",
+          "assurance": 2,
+          "producerId": "conformance.static",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.module.rename-flow.effects"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery."
+      ],
+      "receiptHash": "ac19a89a5d96c1b951c2dd7cecef4cda12aef2b7116e5558be4ccaf4649444dd"
+    },
+    {
+      "capsuleId": "implementation.rename",
+      "kind": "implementation",
+      "status": "supported",
+      "contractHash": "f2e3e3fe4ebf29e7e79e094fec8df088d0ad8d529eaa7e924d26e818a8cfbfa2",
+      "dependencyReceiptHashes": [
+        "870d65bd48954838c2ab671fb62cfc6503181a2db966fdca3180c0d9f300e871"
+      ],
+      "evidence": [
+        {
+          "id": "finite-rename",
+          "status": "supported",
+          "summary": "Rename matches the contract for all 49 bounded state-target pairs.",
+          "requirementId": "requirement.implementation.rename.bounded-model",
+          "obligationId": "implementation.rename.bounded-model",
+          "projectionHash": "152dbc2225cfbef43635e36af9de44c92e4df6ac35cf465661097d48929f6c6d",
+          "kind": "model-check",
+          "adapter": "typescript-finite-enumerator/v1",
+          "assurance": 3,
+          "producerId": "conformance.model",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.implementation.rename.bounded-model"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "States beyond three todos."
+      ],
+      "receiptHash": "bcac7d94604cc1ee4315ab1fa9cde1dd32f29d710532be3d29063ab26b02b106"
+    },
+    {
+      "capsuleId": "code.rename",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "ba251b3bde9ebb9672dcb32545add9329103fbad3131b46b37ea01aca1c6b17a",
+      "dependencyReceiptHashes": [
+        "8e804c1b2b6378669642ef30fc98ae1290889f0c3db0973cf0f0aa0cd28506aa"
+      ],
+      "evidence": [
+        {
+          "id": "source-code.rename",
+          "status": "supported",
+          "summary": "5 source-closure files bound by SHA-256.",
+          "details": {
+            "src/commands/rename.ts": "4c6b810c3461701ba46931d111cdf126682f54597dca3fa86bfeabbbd02394b4",
+            "src/commands/types.ts": "8c37de46488cfd3b987d4386c3ca3c2669430d1812a2cc8c7434a155a0307fae",
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/operations/rename.ts": "746d0561042c5ad1692888b9866ba8511e97eab19212ae9799f9ea276bd15e7d",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.code.rename.bound",
+          "obligationId": "code.rename.bound",
+          "projectionHash": "cfe0b330d02c8702dfef9117bdbe58273e278db496abed80c7c433d9676a2b17",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "26a21b6f57bb4c39258b49d9f1b9fc6a9a84c98d8305554cd894ca1496fb3715"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.code.rename.bound"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [],
+      "assumptions": [],
+      "unmodeled": [
+        "Transitive Bun and operating-system binary provenance."
+      ],
+      "receiptHash": "870d65bd48954838c2ab671fb62cfc6503181a2db966fdca3180c0d9f300e871"
+    },
+    {
+      "capsuleId": "code.persistence",
+      "kind": "code",
+      "status": "supported",
+      "contractHash": "f10f3d70d61264ac7336c56fe38ec887f73fdfc4d7d6f6ab9e6c6d792aab3ff7",
+      "dependencyReceiptHashes": [],
+      "evidence": [
+        {
+          "id": "source-code.persistence",
+          "status": "supported",
+          "summary": "2 source-closure files bound by SHA-256.",
+          "details": {
+            "src/model.ts": "17c0da0a236a97cfdec41a74ba4f02725b8a19fa51e57411218f77ed89950d9d",
+            "src/todo-store.ts": "93035b69bd55e35115a075c103ed8e7de3626f3002f47fbce05108b579dfed37"
+          },
+          "requirementId": "requirement.code.persistence.bound",
+          "obligationId": "code.persistence.bound",
+          "projectionHash": "be9811392811d4d2881af6cd1292e750db768f9fae2b4e5b69801f4a4fd09dfd",
+          "kind": "source-binding",
+          "adapter": "sha256-file-set/v1",
+          "assurance": 1,
+          "producerId": "conformance.source",
+          "producerHash": "ecd76de83b8c36691751ab91de5e2db6a9796e4a2f399a7656fe57ffeb69dac6",
+          "subjectHash": "5a925b21a5006d20eee06431ae04eacb80b212c35e8ae7373da6f326b9506b73"
+        }
+      ],
+      "satisfiedRequirements": [
+        "requirement.code.persistence.bound"
+      ],
+      "unmetRequirements": [],
+      "trustFailures": [],
+      "control": {
+        "mode": "delegated",
+        "grantId": "delegate.operation-realization"
+      },
+      "authorityHash": "38d32339a3146342ae07f59d0f5286f0f9e110fa3b153f5fe0618cf40e05a6d3",
+      "environmentHash": "23f9a75aa2dc4cb440bb2074bf1640685d64e5f2d484881963a280badf2cdcdb",
+      "observedEffects": [
+        "local-filesystem"
+      ],
+      "policyHashes": [
+        "bc4ba772fa8d4ff4d4ee3904182d16df47fddac67ffa0665fc701bef728f524d"
+      ],
+      "assumptions": [
+        "One local user invokes commands sequentially.",
+        "The persistence medium is available and not externally corrupted."
+      ],
+      "unmodeled": [
+        "Multiple users, synchronization, concurrency, and corruption recovery.",
+        "Crash consistency beyond atomic rename."
+      ],
+      "receiptHash": "8e804c1b2b6378669642ef30fc98ae1290889f0c3db0973cf0f0aa0cd28506aa"
+    }
+  ]
+}

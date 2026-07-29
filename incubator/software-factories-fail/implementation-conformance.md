@@ -4,8 +4,9 @@
 
 ## Core claim
 
-> A coding agent may search many implementation choices. An independent
-> contract and checker decide which choices are acceptable.
+> A coding agent may search many implementation choices. An authority-approved
+> contract and independently pinned verifier decide which choices are
+> acceptable.
 
 The contract constrains meaning. It does not prescribe private source shape.
 
@@ -121,3 +122,7 @@ agent proposes code
 The strength of this loop depends on the acceptance oracle. A weak test suite
 allows a candidate to satisfy tests while violating intent. An explicit
 operation contract reduces that loophole surface.
+
+Independence is operational, not rhetorical. Protected control must pin the
+contract DAG, verifier, and evidence producers. If the agent can rewrite all
+three plus the authority record, the receipt is self-attestation.

@@ -243,6 +243,15 @@ See the [official ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/AS
 
 ## Current probe
 
+[Executable Product Stack](./executable-product-stack.md) is the canonical
+model for hierarchy, obligations, tool evidence, receipts, humans, and agents.
+
+[Contract DAG](./contract-dag.md) is the canonical executable structure:
+hierarchical views, typed tool projections, exact evidence, and trust.
+
+[Adversarial Validation](./adversarial-validation.md) makes the conjecture
+falsifiable and records the human evidence still missing.
+
 [Theory Graphs](./formalization.md) defines a small formal model.
 
 [Change Translation](./change-translation.md) defines the human work that
@@ -262,3 +271,18 @@ policy, interface, structure, and runtime tools in the capsule model.
 The [Coffee theory-diff prototype](./prototype/) compares the Coffee baseline
 with an existing-card-merge candidate. It tests deterministic extraction before
 the incubator adds a general graph system.
+
+The [contract-managed todo CLI](./eg/todo-cli/) realizes the contract DAG from
+one approved product boundary through typed projections, Bun code, and receipts.
+Its [delegation crucible](./eg/todo-cli/delegation-crucible.md) tests a movable
+operator frontier, bounded effects, drift retraction, and the executable-oracle
+floor for raising delegation.
+
+## Reflection
+
+Factories fail when passing checks substitutes for a shared theory of what code
+owns and where change must stop. These notes recover that theory as explicit
+claims with scoped evidence, not as one universal model. The Coffee probes
+support the technical premise, but they do not show that the projection improves
+human review. The next useful evidence must come from reviewers, not another
+adapter.
