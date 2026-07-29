@@ -27,7 +27,5 @@ Conceptual threads still being worked out:
 - [`scale-of-control`](./scale-of-control/)
 - [`goal-system-engineering`](./goal-system-engineering/)
 - [`pi-substrate`](./pi-substrate/) — Pi package roles in a software factory.
-- [`product-dsl-mining`](./product-dsl-mining/vision.md) — product grammar mined
-  from software history.
 
 The list is a map, not a maturity ranking.
