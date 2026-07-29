@@ -1,0 +1,64 @@
+{
+  "schema": "product-change-grammar/v0",
+  "status": "frozen-before-holdout",
+  "frozen_on": "2026-07-29",
+  "derived_from": [
+    "TryGhost/Ghost#6988",
+    "TryGhost/Ghost#6990",
+    "TryGhost/Ghost#6993"
+  ],
+  "production": {
+    "name": "scheduled-effect-change",
+    "claim": "A scheduling change modifies a guarded transition from product time to one external effect.",
+    "required_slots": [
+      {
+        "name": "intent",
+        "fields": ["actor", "goal"]
+      },
+      {
+        "name": "trigger",
+        "fields": ["command", "event"]
+      },
+      {
+        "name": "subject",
+        "fields": ["entity", "identity"]
+      },
+      {
+        "name": "time",
+        "fields": ["current", "prior", "representation"]
+      },
+      {
+        "name": "guard",
+        "fields": ["condition", "absent_behavior"]
+      },
+      {
+        "name": "transition",
+        "fields": ["before", "after"]
+      },
+      {
+        "name": "effect",
+        "fields": ["type", "target", "cardinality"]
+      },
+      {
+        "name": "failure_policy",
+        "fields": ["condition", "response", "limit"]
+      },
+      {
+        "name": "observation",
+        "fields": ["signal"]
+      },
+      {
+        "name": "evidence",
+        "fields": ["kind", "oracle", "source"]
+      }
+    ],
+    "rules": [
+      "Each slot must contain a value or an explicit not-applicable value.",
+      "Identity must include every field used to add, remove, or retry a job.",
+      "A missing prior time must have declared behavior.",
+      "Effect cardinality must state how many external effects one transition permits.",
+      "A retry policy must state its condition and limit.",
+      "Evidence must observe the changed rule, not only the changed function."
+    ]
+  }
+}

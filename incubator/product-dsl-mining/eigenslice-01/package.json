@@ -1,0 +1,9 @@
+{
+  "name": "product-dsl-mining-eigenslice-01",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun run check.ts",
+    "test": "bun test check.test.ts"
+  }
+}
