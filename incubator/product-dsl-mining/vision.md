@@ -178,8 +178,3 @@ their important meaning, and identifies missing validation obligations.
 
 The study fails when the grammar only renames pull-request prose, hides
 important differences, or cannot predict useful checks.
-
-## Current probe
-
-[`Eigenslice 01: Scheduled Effects`](./eigenslice-01/) derives one grammar from
-three Ghost changes and applies it to a later holdout.
