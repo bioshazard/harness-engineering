@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "grammarVersion": 1,
+  "claimSourceDefault": "Each claim inherits the change source and its base-to-head transition in reconstructed.json.",
+  "changes": [
+    {
+      "id": "starlette-pr-98",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/98",
+      "summary": "Starlette adds ordered startup and cleanup handlers, ASGI lifespan messages, and a test context that brackets application availability.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "states": ["not started", "active", "cleaned up"],
+        "effects": ["run registered startup handlers", "run registered cleanup handlers"],
+        "invariant": "startup completes before active work and cleanup follows active work"
+      },
+      "applications": [
+        {
+          "production": "bracket-availability",
+          "bindings": {
+            "beforePhase": "run every startup handler",
+            "activeInterval": "serve or test the application",
+            "afterPhase": "run every cleanup handler",
+            "orderingInvariant": "startup is complete and cleanup is incomplete throughout the active interval"
+          }
+        },
+        {
+          "production": "signal-phase-outcome",
+          "bindings": {
+            "phase": "startup and cleanup",
+            "successSignal": "lifespan.<phase>.complete",
+            "failureSignal": "task termination",
+            "diagnostic": "propagated exception"
+          }
+        },
+        {
+          "production": "reject-illegal-phase",
+          "bindings": {
+            "protocolState": "startup and cleanup completion flags",
+            "allowedNext": "startup complete before cleanup complete",
+            "forbidden": "duplicate or out-of-order completion",
+            "failure": "state transition assertion"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "sync and async handler ordering tests",
+        "application integration test",
+        "lifespan context state assertions"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-134",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/134",
+      "summary": "The shutdown phase temporarily accepts both cleanup and shutdown ASGI message vocabularies.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "cleanup or shutdown request",
+        "policy": "both names select the same teardown phase",
+        "observation": "completion name matches request vocabulary"
+      },
+      "applications": [
+        {
+          "production": "translate-phase-signal",
+          "bindings": {
+            "incoming": "lifespan.cleanup or lifespan.shutdown",
+            "acceptedAliases": "cleanup and shutdown",
+            "outgoing": "matching cleanup.complete or shutdown.complete",
+            "retirementPolicy": "temporary compatibility for cleanup"
+          }
+        }
+      ],
+      "observedEvidence": ["application and lifespan compatibility tests"],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-165",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/165",
+      "summary": "The obsolete cleanup vocabulary is removed in favor of shutdown.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "policy": "shutdown is the only teardown event name",
+        "risk": "continued acceptance hides protocol drift"
+      },
+      "applications": [
+        {
+          "production": "translate-phase-signal",
+          "bindings": {
+            "incoming": "lifespan.shutdown",
+            "acceptedAliases": "shutdown only",
+            "outgoing": "lifespan.shutdown.complete",
+            "retirementPolicy": "cleanup is rejected"
+          }
+        }
+      ],
+      "observedEvidence": ["cleanup branches and names removed from the implementation"],
+      "residualObligations": ["No explicit rejected-cleanup regression test changed in this pull request."]
+    },
+    {
+      "id": "starlette-pr-225",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/225",
+      "summary": "Lifespan handling moves into middleware so middleware and mounted applications can participate.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "authority": "LifespanMiddleware",
+        "boundary": "ASGI scope and message forwarding",
+        "invariant": "registered handlers retain startup/shutdown order"
+      },
+      "applications": [
+        {
+          "production": "relocate-lifecycle-owner",
+          "bindings": {
+            "operation": "intercept and execute lifespan phases",
+            "from": "application-local lifespan handler",
+            "to": "LifespanMiddleware",
+            "forwardingBoundary": "lifespan messages continue to the wrapped or mounted application"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "middleware handler-order tests",
+        "startup and shutdown failure propagation tests"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-348",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/348",
+      "summary": "ASGI examples assert their expected scope so servers can detect unsupported lifespan handling.",
+      "delta": ["semantic"],
+      "concepts": {
+        "event": "unexpected ASGI scope",
+        "policy": "an application handles only declared scope types",
+        "failure": "immediate assertion"
+      },
+      "applications": [
+        {
+          "production": "reject-illegal-phase",
+          "bindings": {
+            "protocolState": "ASGI application invocation",
+            "allowedNext": "process the expected scope type",
+            "forbidden": "lifespan or another unsupported scope reaches the example app",
+            "failure": "immediate assertion enabling server autodetection"
+          }
+        }
+      ],
+      "observedEvidence": ["scope assertions added to documented examples"],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-401",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/401",
+      "summary": "Lifespan becomes a routed component instead of middleware.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "authority": "Lifespan route",
+        "boundary": "Router dispatch",
+        "invariant": "startup and shutdown handler behavior remains"
+      },
+      "applications": [
+        {
+          "production": "relocate-lifecycle-owner",
+          "bindings": {
+            "operation": "match and execute lifespan protocol",
+            "from": "LifespanMiddleware",
+            "to": "Lifespan route inside Router",
+            "forwardingBoundary": "Router selects lifespan by ASGI scope"
+          }
+        }
+      ],
+      "observedEvidence": ["lifespan tests move from middleware behavior to routing behavior"],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-405",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/405",
+      "summary": "A deprecated lifespan middleware adapter is restored temporarily for a downstream consumer.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "actor": "Responder compatibility consumer",
+        "authority": "temporary middleware adapter",
+        "policy": "preserve old integration while routing remains canonical"
+      },
+      "applications": [
+        {
+          "production": "relocate-lifecycle-owner",
+          "bindings": {
+            "operation": "compatibility lifespan interception",
+            "from": "removed middleware API",
+            "to": "temporary deprecated adapter",
+            "forwardingBoundary": "adapter invokes handlers and delegates the ASGI protocol"
+          }
+        }
+      ],
+      "observedEvidence": ["deprecated adapter implementation and coverage exclusion"],
+      "residualObligations": ["The downstream Responder behavior is outside this repository's executable evidence."]
+    },
+    {
+      "id": "starlette-pr-451",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/451",
+      "summary": "Documentation stops describing lifespan as new and Uvicorn-only.",
+      "delta": [],
+      "concepts": {
+        "observation": "ecosystem support statement",
+        "assumption": "Hypercorn also supports lifespan"
+      },
+      "applications": [
+        {
+          "production": "revise-lifecycle-evidence",
+          "bindings": {
+            "subject": "lifespan ecosystem support",
+            "artifact": "events documentation warning",
+            "semanticDelta": "none in Starlette runtime behavior",
+            "retainedClaim": "lifespan brackets startup and shutdown"
+          }
+        }
+      ],
+      "observedEvidence": ["documentation-only deletion"],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-488",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/488",
+      "summary": "A startup exception emits startup.failed with a traceback before propagating and aborting startup.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "startup handler raises",
+        "transition": "starting to failed",
+        "observation": "startup.failed with traceback",
+        "invariant": "startup failure never emits startup.complete"
+      },
+      "applications": [
+        {
+          "production": "signal-phase-outcome",
+          "bindings": {
+            "phase": "startup",
+            "successSignal": "lifespan.startup.complete",
+            "failureSignal": "lifespan.startup.failed",
+            "diagnostic": "formatted traceback followed by propagated exception"
+          }
+        }
+      ],
+      "observedEvidence": ["failure-message interception and raised exception test"],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-799",
+      "set": "discovery",
+      "source": "https://github.com/Kludex/starlette/pull/799",
+      "summary": "One generator function brackets startup and shutdown around exactly one active interval.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "command": "lifespan context function",
+        "states": ["before yield", "active at yield", "after yield"],
+        "invariant": "the context yields exactly once",
+        "risk": "ambiguous multiple active intervals"
+      },
+      "applications": [
+        {
+          "production": "bracket-availability",
+          "bindings": {
+            "beforePhase": "execute generator code before yield",
+            "activeInterval": "application runs while generator is suspended",
+            "afterPhase": "resume generator and execute code after yield",
+            "orderingInvariant": "one yield separates setup from teardown"
+          }
+        },
+        {
+          "production": "reject-illegal-phase",
+          "bindings": {
+            "protocolState": "lifespan generator iteration",
+            "allowedNext": "exactly one yield then completion",
+            "forbidden": "multiple yields",
+            "failure": "assertion that the context yielded multiple times"
+          }
+        }
+      ],
+      "observedEvidence": ["sync and async generator ordering tests"],
+      "residualObligations": []
+    },
+    {
+      "id": "starlette-pr-1055",
+      "set": "validation",
+      "source": "https://github.com/Kludex/starlette/pull/1055",
+      "summary": "Router lifespan tests move out of an obsolete middleware test module without runtime changes.",
+      "delta": [],
+      "concepts": {
+        "observation": "test ownership now matches Router ownership",
+        "invariant": "the same lifespan claims remain covered"
+      },
+      "applications": [
+        {
+          "production": "revise-lifecycle-evidence",
+          "bindings": {
+            "subject": "Router lifespan behavior",
+            "artifact": "test module location and coverage ignore file",
+            "semanticDelta": "none",
+            "retainedClaim": "sync, async, startup failure, and shutdown failure behavior"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "runtime implementation is unchanged",
+        "tests retain the same assertions under Router ownership",
+        "obsolete coverage exclusion is removed"
+      ],
+      "observedEvidence": [
+        "only test and coverage files change",
+        "lifespan tests move to test_routing.py",
+        "obsolete ignore file is removed"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "starlette-pr-1157",
+      "set": "validation",
+      "source": "https://github.com/Kludex/starlette/pull/1157",
+      "summary": "TestClient and other concurrency surfaces move from asyncio-specific execution to AnyIO portals.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "authority": "AnyIO blocking portal",
+        "assumption": "asyncio and Trio backends preserve ASGI behavior",
+        "risk": "backend-specific context or cancellation differences"
+      },
+      "applications": [
+        {
+          "production": "relocate-lifecycle-owner",
+          "bindings": {
+            "operation": "run lifespan and request tasks from synchronous TestClient",
+            "from": "asyncio loop and thread machinery",
+            "to": "AnyIO blocking portal and memory streams",
+            "forwardingBoundary": "ASGI lifespan messages and TestClient context"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "lifespan ordering remains under asyncio",
+        "the same lifecycle runs under Trio",
+        "portal shutdown does not strand tasks"
+      ],
+      "observedEvidence": [
+        "test suite parameterized over asyncio and Trio",
+        "lifespan uses AnyIO streams and a portal",
+        "broad unrelated concurrency surfaces also change"
+      ],
+      "residualObligations": [
+        "The grammar does not represent execution-substrate portability, cancellation structure, or context propagation."
+      ],
+      "validationOutcome": "compression-failure"
+    },
+    {
+      "id": "starlette-pr-1213",
+      "set": "validation",
+      "source": "https://github.com/Kludex/starlette/pull/1213",
+      "summary": "All requests inside a TestClient context share the lifespan portal, event loop, and lifecycle task.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "state": "cached BlockingPortal",
+        "invariant": "lifespan-created resources and requests share execution context",
+        "risk": "locks, databases, or task groups are unusable across event loops"
+      },
+      "applications": [
+        {
+          "production": "bracket-availability",
+          "bindings": {
+            "beforePhase": "create portal and run lifespan startup",
+            "activeInterval": "all requests within the TestClient context",
+            "afterPhase": "run shutdown and close the portal",
+            "orderingInvariant": "one portal brackets the context"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "startup precedes requests and shutdown follows",
+        "one portal brackets a TestClient context",
+        "a reused context starts a fresh lifecycle"
+      ],
+      "observedEvidence": [
+        "requests, startup, and shutdown share an event-loop identity",
+        "startup and shutdown share one task",
+        "a second context creates a new lifecycle task",
+        "requests outside context use new portals"
+      ],
+      "residualObligations": [
+        "Bracket ordering does not encode execution-context affinity between setup resources and active work."
+      ],
+      "validationOutcome": "compression-failure"
+    },
+    {
+      "id": "starlette-pr-1227",
+      "set": "validation",
+      "source": "https://github.com/Kludex/starlette/pull/1227",
+      "summary": "Lifespan adopts an async context-manager factory, preserves deprecated generators, and adds shutdown failure signaling.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "command": "async context manager lifespan",
+        "states": ["entering", "active", "exiting"],
+        "observation": "startup.failed or shutdown.failed with diagnostic",
+        "policy": "generator forms remain with deprecation warnings"
+      },
+      "applications": [
+        {
+          "production": "bracket-availability",
+          "bindings": {
+            "beforePhase": "enter the async context manager",
+            "activeInterval": "application runs inside the context",
+            "afterPhase": "exit the async context manager",
+            "orderingInvariant": "one context entry and exit bracket availability"
+          }
+        },
+        {
+          "production": "signal-phase-outcome",
+          "bindings": {
+            "phase": "startup or shutdown",
+            "successSignal": "matching phase.complete",
+            "failureSignal": "matching phase.failed",
+            "diagnostic": "formatted traceback followed by propagated exception"
+          }
+        },
+        {
+          "production": "translate-phase-signal",
+          "bindings": {
+            "incoming": "async context manager or legacy generator callable",
+            "acceptedAliases": "async generator and sync generator adapters",
+            "outgoing": "one normalized async context-manager lifecycle",
+            "retirementPolicy": "legacy generators emit deprecation warnings"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "enter/body/exit ordering",
+        "startup and shutdown failure signals remain distinct",
+        "legacy generators remain supported with warnings"
+      ],
+      "observedEvidence": [
+        "async context-manager ordering test",
+        "shutdown failure handling added to TestClient",
+        "sync and async generator compatibility tests with deprecation filters"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "starlette-pr-1110",
+      "set": "validation",
+      "source": "https://github.com/Kludex/starlette/pull/1110",
+      "summary": "Documentation adds the lifespan context-manager API that runtime code already supports.",
+      "delta": [],
+      "concepts": {
+        "observation": "documented bracket lifecycle API",
+        "invariant": "documentation matches existing behavior"
+      },
+      "applications": [
+        {
+          "production": "revise-lifecycle-evidence",
+          "bindings": {
+            "subject": "lifespan context-manager parameter",
+            "artifact": "events documentation",
+            "semanticDelta": "none",
+            "retainedClaim": "setup precedes yield and teardown follows yield"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "documentation-only change",
+        "example shows the lifecycle bracket",
+        "runtime implementation remains unchanged"
+      ],
+      "observedEvidence": [
+        "only docs/events.md changes",
+        "example uses asynccontextmanager and yield",
+        "no runtime files change"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    }
+  ]
+}

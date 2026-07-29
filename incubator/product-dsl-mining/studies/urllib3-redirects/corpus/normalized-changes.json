@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 1,
+  "grammarVersion": 1,
+  "claimSourceDefault": "Each claim inherits the change source and its base-to-head transition in reconstructed.json unless a narrower source is stated.",
+  "changes": [
+    {
+      "id": "urllib3-pr-85",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/85",
+      "summary": "PoolManager selects a pool from the absolute URL, sends origin-form request targets, and owns cross-host redirects.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "actor": "HTTP client caller",
+        "command": "PoolManager.urlopen",
+        "event": "redirect response",
+        "transition": "request target to redirect target",
+        "policy": "303 changes the next method to GET",
+        "effect": "send an HTTP request",
+        "invariant": "the selected pool matches the target origin"
+      },
+      "claims": [
+        {
+          "text": "The connection receives the request-target instead of the complete absolute URL.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "text": "PoolManager becomes the owner of cross-host redirect routing.",
+          "status": "inferred",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "transform-message",
+          "bindings": {
+            "message": "outbound request target",
+            "rule": "strip scheme and authority",
+            "scope": "requests dispatched through PoolManager",
+            "preservedFields": "path and query"
+          }
+        },
+        {
+          "production": "relocate-authority",
+          "bindings": {
+            "operation": "cross-host redirect routing",
+            "from": "ConnectionPool exception recursion",
+            "to": "PoolManager",
+            "retainedBehavior": "follow enabled redirects and return the terminal response"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "dummy-server PoolManager examples",
+        "request-target assertion"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-151",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/151",
+      "summary": "The redirect permission propagates across recursive requests, so enabled redirect chains can exceed one hop.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "command": "PoolManager.urlopen",
+        "state": "redirect enabled or disabled",
+        "transition": "one redirect hop",
+        "invariant": "the caller's redirect permission survives every hop",
+        "risk": "a chain stops after its first redirect"
+      },
+      "claims": [
+        {
+          "text": "The recursive call receives the original redirect flag.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "constrain-transition",
+          "bindings": {
+            "transition": "follow the next redirect",
+            "constraint": "the propagated redirect flag is true",
+            "allowedOutcome": "continue the chain",
+            "blockedOutcome": "return the redirect response"
+          }
+        }
+      ],
+      "observedEvidence": ["a dummy-server two-redirect regression example"],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-180",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/180",
+      "summary": "A relative Location value resolves against the prior request URL before the next request.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "redirect with relative Location",
+        "transition": "relative target to absolute next URL",
+        "effect": "send the redirected request",
+        "invariant": "the target retains the prior URL's origin and base path rules"
+      },
+      "claims": [
+        {
+          "text": "PoolManager uses URL joining before recursion.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "transform-message",
+          "bindings": {
+            "message": "Location header value",
+            "rule": "resolve it against the current absolute URL",
+            "scope": "relative redirect locations",
+            "preservedFields": "the resolved path and query"
+          }
+        }
+      ],
+      "observedEvidence": ["test_redirect_to_relative_url"],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-243",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/243",
+      "summary": "HTTP status 308 becomes a recognized redirect status.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "response status 308 with Location",
+        "transition": "response to redirect request",
+        "policy": "308 follows the existing redirect path"
+      },
+      "claims": [
+        {
+          "text": "Both connection and response redirect classifiers add status 308.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "recognize-trigger",
+          "bindings": {
+            "trigger": "HTTP 308 with Location",
+            "transition": "follow redirect",
+            "included": "308",
+            "excluded": "non-redirect status"
+          }
+        }
+      ],
+      "observedEvidence": ["existing redirect classifier tests"],
+      "residualObligations": ["No new explicit 308 test appears in the pull request diff."]
+    },
+    {
+      "id": "urllib3-pr-326",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/326",
+      "summary": "A reusable Retry value controls retry kinds, method safety, budgets, backoff, redirect exhaustion, and terminal behavior.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "actor": "HTTP client caller",
+        "state": "remaining total, connect, read, and redirect budgets",
+        "transition": "failed or redirected attempt to a new attempt",
+        "policy": "retry class, method allowlist, status allowlist, and raise-on-redirect",
+        "invariant": "Retry configuration is immutable and safe to reuse",
+        "risk": "duplicate side effects or infinite retries"
+      },
+      "claims": [
+        {
+          "text": "Each increment returns a new Retry value with decremented applicable budgets.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "text": "The Retry object becomes the policy owner for repeated requests.",
+          "status": "inferred",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "constrain-transition",
+          "bindings": {
+            "transition": "repeat an HTTP attempt",
+            "constraint": "applicable budget, error class, method, and status policy allow it",
+            "allowedOutcome": "send a new attempt",
+            "blockedOutcome": "raise MaxRetryError or return the redirect response"
+          }
+        },
+        {
+          "production": "preserve-invariant",
+          "bindings": {
+            "invariant": "one Retry configuration can be reused without shared mutable countdown state",
+            "across": "multiple requests and increments",
+            "counterexample": "one request consumes another request's budget",
+            "failureOutcome": "independent derived Retry values"
+          }
+        },
+        {
+          "production": "relocate-authority",
+          "bindings": {
+            "operation": "decide whether another attempt is permitted",
+            "from": "integer countdown logic in connection and pool managers",
+            "to": "Retry",
+            "retainedBehavior": "bounded redirects remain configurable"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "unit examples for Retry budgets and error classes",
+        "dummy-server retry and redirect examples",
+        "compatibility imports for the util split"
+      ],
+      "residualObligations": [
+        "The pull request also contains broad utility-module restructuring."
+      ]
+    },
+    {
+      "id": "urllib3-pr-464",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/464",
+      "summary": "Retry exhaustion reports its actual cause instead of labeling every exhaustion as a redirect.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "event": "retry budget exhaustion",
+        "observation": "cause-specific MaxRetryError reason",
+        "risk": "misdiagnosis"
+      },
+      "claims": [
+        {
+          "text": "Redirect and status exhaustion produce different reasons.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "expose-observation",
+          "bindings": {
+            "observation": "cause-specific exhaustion reason",
+            "recipient": "caller receiving MaxRetryError",
+            "sourceEvent": "redirect or erroneous-response exhaustion",
+            "retention": "one reason on the terminal exception"
+          }
+        }
+      ],
+      "observedEvidence": ["unit assertions on error text and cause"],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-481",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/481",
+      "summary": "Response-caused retry exhaustion uses a typed ResponseError reason.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "event": "response-caused retry exhaustion",
+        "observation": "typed exception reason",
+        "invariant": "MaxRetryError reasons are exceptions"
+      },
+      "claims": [
+        {
+          "text": "A ResponseError wraps response-derived terminal reasons.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "expose-observation",
+          "bindings": {
+            "observation": "ResponseError reason",
+            "recipient": "exception-handling caller",
+            "sourceEvent": "response-derived retry exhaustion",
+            "retention": "one typed reason nested in MaxRetryError"
+          }
+        }
+      ],
+      "observedEvidence": ["unit assertion on reason type and text"],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-553",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/553",
+      "summary": "PoolManager enforces redirect-specific exhaustion even when the total retry budget is unbounded.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "state": "remaining redirect budget with optional unbounded total",
+        "transition": "redirect response to next request",
+        "policy": "raise on redirect exhaustion or return the response",
+        "invariant": "a finite redirect budget prevents an infinite loop"
+      },
+      "claims": [
+        {
+          "text": "PoolManager delegates exhaustion to Retry.increment and handles raise_on_redirect.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "constrain-transition",
+          "bindings": {
+            "transition": "follow a redirect",
+            "constraint": "the redirect-specific budget remains positive",
+            "allowedOutcome": "send the next request",
+            "blockedOutcome": "raise MaxRetryError or return the redirect response"
+          }
+        }
+      ],
+      "observedEvidence": ["dummy-server exhaustion and non-raising examples"],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-720",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/720",
+      "summary": "Callers can choose whether status-based retry exhaustion raises or returns the final response.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "actor": "HTTP client caller",
+        "event": "status retry budget exhaustion",
+        "policy": "raise_on_status",
+        "transition": "exhaustion to exception or response"
+      },
+      "claims": [
+        {
+          "text": "The default remains raising; false returns the final response.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "constrain-transition",
+          "bindings": {
+            "transition": "finish a status-forced retry sequence",
+            "constraint": "raise_on_status policy",
+            "allowedOutcome": "raise MaxRetryError",
+            "blockedOutcome": "return the final response"
+          }
+        }
+      ],
+      "observedEvidence": ["dummy-server examples for both terminal outcomes"],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-848",
+      "set": "discovery",
+      "source": "https://github.com/urllib3/urllib3/pull/848",
+      "summary": "Responses expose the last Retry value and a bounded-metadata history of attempts.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "actor": "HTTP client caller",
+        "event": "retry or redirect attempt",
+        "observation": "ordered RequestHistory metadata on response.retries",
+        "invariant": "history does not retain request or response bodies",
+        "risk": "memory retention and incorrect backoff after redirects"
+      },
+      "claims": [
+        {
+          "text": "History records method, URL, error, status, and redirect location for each increment.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "text": "Backoff counts only the last consecutive non-redirect errors.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "expose-observation",
+          "bindings": {
+            "observation": "ordered retry and redirect history",
+            "recipient": "caller through HTTPResponse.retries",
+            "sourceEvent": "Retry.increment",
+            "retention": "immutable tuple of minimal per-attempt metadata without bodies"
+          }
+        }
+      ],
+      "observedEvidence": [
+        "unit history and backoff examples",
+        "dummy-server multi-redirect history example",
+        "response attachment example"
+      ],
+      "residualObligations": []
+    },
+    {
+      "id": "urllib3-pr-1039",
+      "set": "validation",
+      "source": "https://github.com/urllib3/urllib3/pull/1039",
+      "summary": "Seekable request bodies return to their recorded position before retry or redirect; unsafe replay fails explicitly.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "state": "request body cursor position",
+        "transition": "retry or redirect to repeated send",
+        "invariant": "each repeated send observes the original body bytes",
+        "effect": "repeat an upload",
+        "risk": "silent truncation or corruption"
+      },
+      "claims": [
+        {
+          "text": "The first send records a body position and later sends seek to it.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "text": "A failed tell or seek raises UnrewindableBodyError.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "preserve-invariant",
+          "bindings": {
+            "invariant": "a repeated upload sends the same body bytes",
+            "across": "retry and redirect effects",
+            "counterexample": "the first attempt consumes a file-like body",
+            "failureOutcome": "raise UnrewindableBodyError when position capture or seek fails"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "successful replay from a nonzero recorded position",
+        "redirect and retry integration examples",
+        "failed tell and failed seek examples"
+      ],
+      "observedEvidence": [
+        "rewind helper unit examples",
+        "PUT retry and 307 redirect integration examples",
+        "failed tell, failed seek, and invalid-position examples"
+      ],
+      "residualObligations": [
+        "The grammar does not model the capture-use lifecycle of a replay cursor; the binding carries that protocol in prose."
+      ],
+      "validationOutcome": "compression-failure"
+    },
+    {
+      "id": "urllib3-pr-1146",
+      "set": "validation",
+      "source": "https://github.com/urllib3/urllib3/pull/1146",
+      "summary": "All redirect handling moves from ConnectionPool to PoolManager while public PoolManager behavior remains intact.",
+      "delta": ["architectural", "implementation"],
+      "concepts": {
+        "capability": "redirect handling",
+        "policy": "ConnectionPool never follows redirects",
+        "invariant": "PoolManager redirect outcomes and history remain stable"
+      },
+      "claims": [
+        {
+          "text": "ConnectionPool no longer performs redirects.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "relocate-authority",
+          "bindings": {
+            "operation": "all redirect handling",
+            "from": "ConnectionPool and PoolManager",
+            "to": "PoolManager only",
+            "retainedBehavior": "PoolManager follow/return policy, history, retries, and body replay"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "PoolManager behavior parity",
+        "ConnectionPool returns the original redirect",
+        "cross-host and replay cases remain supported"
+      ],
+      "observedEvidence": [
+        "redirect suite moved to PoolManager",
+        "ConnectionPool redirect examples removed",
+        "reviewer manually checked original 301 and final 200 behavior"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "urllib3-pr-1346",
+      "set": "validation",
+      "source": "https://github.com/urllib3/urllib3/pull/1346",
+      "summary": "Cross-host redirects remove configured sensitive headers, with Authorization removed by default.",
+      "delta": ["semantic", "architectural", "implementation"],
+      "concepts": {
+        "actor": "HTTP client caller",
+        "policy": "remove_headers_on_redirect with secure default",
+        "invariant": "credentials do not cross hosts unless the caller opts in",
+        "effect": "send a redirected request",
+        "risk": "credential disclosure"
+      },
+      "claims": [
+        {
+          "text": "Only PoolManager can perform the cross-host effect, while Retry owns the configurable policy.",
+          "status": "inferred",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "transform-message",
+          "bindings": {
+            "message": "redirected request headers",
+            "rule": "remove every header named by Retry.remove_headers_on_redirect",
+            "scope": "redirect target is a different host",
+            "preservedFields": "unlisted headers and same-host request headers"
+          }
+        },
+        {
+          "production": "preserve-invariant",
+          "bindings": {
+            "invariant": "Authorization is not disclosed to another host by default",
+            "across": "a cross-host redirect",
+            "counterexample": "redirected request retains Authorization",
+            "failureOutcome": "remove the header before the network effect"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "default removal on a cross-host redirect",
+        "same-host or disabled-removal preservation",
+        "a caller-defined sensitive header"
+      ],
+      "observedEvidence": [
+        "cross-host default removal example",
+        "empty-policy preservation example",
+        "custom-header removal example"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "urllib3-pr-1511",
+      "set": "validation",
+      "source": "https://github.com/urllib3/urllib3/pull/1511",
+      "summary": "Sensitive-header removal applies without regard to HTTP header-name case.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "policy": "header names are case-insensitive",
+        "invariant": "configured sensitive headers are removed for every casing",
+        "risk": "credential disclosure through representation variance"
+      },
+      "claims": [
+        {
+          "text": "Policy names are normalized and actual header names are compared in lowercase.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "preserve-invariant",
+          "bindings": {
+            "invariant": "cross-host sensitive-header removal is case-insensitive",
+            "across": "policy and message header-name representations",
+            "counterexample": "lowercase authorization bypasses title-case policy",
+            "failureOutcome": "remove every case-equivalent header"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "lowercase and title-case variants",
+        "custom configured header variants",
+        "unlisted headers remain"
+      ],
+      "observedEvidence": [
+        "lowercase authorization regression example",
+        "mixed-case custom-policy example",
+        "Authorization preservation when not configured"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    },
+    {
+      "id": "urllib3-pr-2272",
+      "set": "validation",
+      "source": "https://github.com/urllib3/urllib3/pull/2272",
+      "summary": "Redirect filtering copies request headers before removal, so caller-owned input is not mutated.",
+      "delta": ["semantic", "implementation"],
+      "concepts": {
+        "actor": "HTTP client caller",
+        "transition": "original request to redirected request",
+        "invariant": "caller-owned header mappings remain unchanged",
+        "risk": "later requests observe hidden mutation"
+      },
+      "claims": [
+        {
+          "text": "A copy occurs only when the removal path is reached.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "applications": [
+        {
+          "production": "preserve-invariant",
+          "bindings": {
+            "invariant": "the caller's header mapping is unchanged",
+            "across": "cross-host redirect filtering",
+            "counterexample": "in-place pop removes values from caller input",
+            "failureOutcome": "copy before filtering the redirected request"
+          }
+        }
+      ],
+      "predictedEvidence": [
+        "caller mapping equality after redirect",
+        "sensitive headers absent from the redirected request",
+        "no-copy path when filtering is not needed"
+      ],
+      "observedEvidence": [
+        "integration regression checks caller mapping equality and redirected removal",
+        "implementation review confirms conditional copy"
+      ],
+      "residualObligations": [],
+      "validationOutcome": "success"
+    }
+  ]
+}
