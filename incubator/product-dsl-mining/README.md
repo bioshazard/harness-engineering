@@ -30,6 +30,7 @@ not a final Product DSL.
 9. [`experiments/react-18554-alignment/`](./experiments/react-18554-alignment/)
 10. [`petri-net-yawl-projections.md`](./petri-net-yawl-projections.md)
 11. [`recursive-product-dsl-composition.md`](./recursive-product-dsl-composition.md)
+12. [`virtual-specification-mesh.md`](./virtual-specification-mesh.md)
 
 Each study keeps its selection rules, normalized corpus, grammar, and
 validation report. Raw GitHub records and generated reconstructions are local
