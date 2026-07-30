@@ -185,6 +185,27 @@ React patch or unrestricted code. Contract authorship, generation, and
 verification were not independent. See
 [`experiments/react-18554/`](./experiments/react-18554/).
 
+## Second-domain actual-patch result
+
+Starlette #1213 supplied a second alignment probe at its real `TestClient`
+boundary. Three plain product decisions generated identity-continuity
+capsules. A product-neutral decision compiler contains no Starlette semantics.
+
+Against the pinned historical repository:
+
+- the base fails the context-affinity check;
+- a generated patch passes;
+- the historical accepted implementation also passes;
+- a per-request-portal mutant fails; and
+- a retained-closed-portal mutant fails.
+
+This improves external validity: the checker executes an actual repository
+patch through a public interface. It does not establish amortized reuse. The
+shared compiler was extracted during this experiment, and one agent still
+authored question options, patch, adapter, and mutants. A third domain must
+reuse the compiler unchanged and separate at least one evidence author. See
+[`experiments/starlette-1213-alignment/`](./experiments/starlette-1213-alignment/).
+
 ## Provisional schema
 
 ```text

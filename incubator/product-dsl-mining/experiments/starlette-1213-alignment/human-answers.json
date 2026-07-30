@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "answers": [
+    {
+      "questionId": "within-context-loop",
+      "choiceId": "same-loop",
+      "answer": "Yes. Startup creates resources for requests and shutdown, so all three must use the same event loop."
+    },
+    {
+      "questionId": "within-lifespan-task",
+      "choiceId": "same-task",
+      "answer": "Yes. Startup and shutdown must use the same task so one task can enter and exit an application task group."
+    },
+    {
+      "questionId": "between-context-freshness",
+      "choiceId": "fresh-contexts",
+      "answer": "A reused client starts a fresh lifespan context. Requests outside a client context must not reuse its closed portal."
+    }
+  ]
+}

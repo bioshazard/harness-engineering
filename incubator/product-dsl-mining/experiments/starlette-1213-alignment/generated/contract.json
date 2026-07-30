@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "starlette-1213-contract",
+  "intent": "Resources created during TestClient lifespan startup remain usable by requests and shutdown.",
+  "source": {
+    "pullRequest": "https://github.com/Kludex/starlette/pull/1213",
+    "baseCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+    "headCommit": "7560e6ffac9e4eb24033dd9880a4905c4d70468c",
+    "discovery": "Questions were produced by the implementation agent from the study record, pull request, base source, and historical tests."
+  },
+  "capsules": [
+    {
+      "id": "capability-context-loop-affinity",
+      "kind": "capability",
+      "claim": "Startup, requests, and shutdown inside one client context share event-loop identity.",
+      "derivedFrom": "within-context-loop",
+      "relation": {
+        "kind": "same-identity",
+        "subject": "event-loop",
+        "scope": "one TestClient context",
+        "observations": [
+          "startup",
+          "request",
+          "shutdown"
+        ]
+      }
+    },
+    {
+      "id": "leaf-lifespan-task-affinity",
+      "kind": "leaf",
+      "claim": "Lifespan startup and shutdown share task identity.",
+      "derivedFrom": "within-lifespan-task",
+      "relation": {
+        "kind": "same-identity",
+        "subject": "task",
+        "scope": "one lifespan execution",
+        "observations": [
+          "startup",
+          "shutdown"
+        ]
+      }
+    },
+    {
+      "id": "overlay-context-freshness",
+      "kind": "overlay",
+      "claim": "Separate client contexts and outside requests do not retain a closed context identity.",
+      "derivedFrom": "between-context-freshness",
+      "relation": {
+        "kind": "distinct-identity",
+        "subject": "event-loop-and-lifespan-task",
+        "scope": "separate TestClient contexts",
+        "observations": [
+          "first-context",
+          "second-context",
+          "outside-request"
+        ]
+      }
+    }
+  ]
+}

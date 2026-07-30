@@ -4,3 +4,4 @@
 node_modules/
 .crust/
 tmp/
+__pycache__/

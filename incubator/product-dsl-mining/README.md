@@ -28,9 +28,10 @@ not a final Product DSL.
 7. [`studies/react-passive-effects/`](./studies/react-passive-effects/)
 8. [`experiments/react-18554/`](./experiments/react-18554/)
 9. [`experiments/react-18554-alignment/`](./experiments/react-18554-alignment/)
-10. [`petri-net-yawl-projections.md`](./petri-net-yawl-projections.md)
-11. [`recursive-product-dsl-composition.md`](./recursive-product-dsl-composition.md)
-12. [`virtual-specification-mesh.md`](./virtual-specification-mesh.md)
+10. [`experiments/starlette-1213-alignment/`](./experiments/starlette-1213-alignment/)
+11. [`petri-net-yawl-projections.md`](./petri-net-yawl-projections.md)
+12. [`recursive-product-dsl-composition.md`](./recursive-product-dsl-composition.md)
+13. [`virtual-specification-mesh.md`](./virtual-specification-mesh.md)
 
 Each study keeps its selection rules, normalized corpus, grammar, and
 validation report. Raw GitHub records and generated reconstructions are local
