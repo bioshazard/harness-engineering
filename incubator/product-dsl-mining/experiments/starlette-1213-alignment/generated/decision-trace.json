@@ -1,0 +1,23 @@
+[
+  {
+    "questionId": "within-context-loop",
+    "question": "Inside one TestClient context, must startup, every request, and shutdown use the same event loop?",
+    "answer": "Yes. Startup creates resources for requests and shutdown, so all three must use the same event loop.",
+    "capsuleId": "capability-context-loop-affinity",
+    "claim": "Startup, requests, and shutdown inside one client context share event-loop identity."
+  },
+  {
+    "questionId": "within-lifespan-task",
+    "question": "Must lifespan startup and shutdown execute in the same task?",
+    "answer": "Yes. Startup and shutdown must use the same task so one task can enter and exit an application task group.",
+    "capsuleId": "leaf-lifespan-task-affinity",
+    "claim": "Lifespan startup and shutdown share task identity."
+  },
+  {
+    "questionId": "between-context-freshness",
+    "question": "When the client context is exited and reused, should the next context and outside requests get fresh execution contexts?",
+    "answer": "A reused client starts a fresh lifespan context. Requests outside a client context must not reuse its closed portal.",
+    "capsuleId": "overlay-context-freshness",
+    "claim": "Separate client contexts and outside requests do not retain a closed context identity."
+  }
+]

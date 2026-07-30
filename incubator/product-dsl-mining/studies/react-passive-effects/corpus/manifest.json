@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "repository": {
+    "owner": "react",
+    "name": "react",
+    "url": "https://github.com/react/react"
+  },
+  "feature": "passive effect scheduling and cleanup lifecycle",
+  "cutoff": "2020-03-16T17:27:43Z",
+  "selection": {
+    "discoveryCount": 10,
+    "validationCount": 5,
+    "rules": [
+      "The pull request was merged.",
+      "The pull request directly changes, guards, tests, or reorganizes passive effect scheduling or cleanup behavior.",
+      "The pull request merged no later than the cutoff.",
+      "The validation pull requests merged after every discovery pull request."
+    ]
+  },
+  "changes": [
+    { "number": 14799, "set": "discovery", "references": [14792] },
+    { "number": 15180, "set": "discovery", "references": [14920] },
+    { "number": 15650, "set": "discovery", "references": [] },
+    { "number": 15763, "set": "discovery", "references": [] },
+    { "number": 16215, "set": "discovery", "references": [] },
+    { "number": 16257, "set": "discovery", "references": [] },
+    { "number": 16713, "set": "discovery", "references": [] },
+    { "number": 16714, "set": "discovery", "references": [] },
+    { "number": 17347, "set": "discovery", "references": [17066] },
+    { "number": 17925, "set": "discovery", "references": [17945] },
+    { "number": 17947, "set": "validation", "references": [17945] },
+    { "number": 18030, "set": "validation", "references": [] },
+    { "number": 18096, "set": "validation", "references": [] },
+    { "number": 18307, "set": "validation", "references": [] },
+    { "number": 18322, "set": "validation", "references": [] }
+  ]
+}

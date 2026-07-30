@@ -1,0 +1,43 @@
+diff --git a/starlette/testclient.py b/starlette/testclient.py
+index 33bb410..e3a402f 100644
+--- a/starlette/testclient.py
++++ b/starlette/testclient.py
+@@ -109 +109 @@ class _ASGIAdapter(requests.adapters.HTTPAdapter):
+-        async_backend: _AsyncBackend,
++        portal_factory: typing.Callable[[], typing.ContextManager],
+@@ -116 +116 @@ class _ASGIAdapter(requests.adapters.HTTPAdapter):
+-        self.async_backend = async_backend
++        self.portal_factory = portal_factory
+@@ -165 +165 @@ class _ASGIAdapter(requests.adapters.HTTPAdapter):
+-            session = WebSocketTestSession(self.app, scope, self.async_backend)
++            session = WebSocketTestSession(self.app, scope, self.portal_factory)
+@@ -255 +255 @@ class _ASGIAdapter(requests.adapters.HTTPAdapter):
+-            with anyio.start_blocking_portal(**self.async_backend) as portal:
++            with self.portal_factory() as portal:
+@@ -288 +288 @@ class WebSocketTestSession:
+-        async_backend: _AsyncBackend,
++        portal_factory: typing.Callable[[], typing.ContextManager],
+@@ -293 +293 @@ class WebSocketTestSession:
+-        self.async_backend = async_backend
++        self.portal_factory = portal_factory
+@@ -299,3 +299 @@ class WebSocketTestSession:
+-        self.portal = self.exit_stack.enter_context(
+-            anyio.start_blocking_portal(**self.async_backend)
+-        )
++        self.portal = self.exit_stack.enter_context(self.portal_factory())
+@@ -398,0 +397 @@ class TestClient(requests.Session):
++    portal = None
+@@ -421 +420 @@ class TestClient(requests.Session):
+-            self.async_backend,
++            self._portal_factory,
+@@ -432,0 +432,8 @@ class TestClient(requests.Session):
++    @contextlib.contextmanager
++    def _portal_factory(self):
++        if self.portal is not None:
++            yield self.portal
++        else:
++            with anyio.start_blocking_portal(**self.async_backend) as portal:
++                yield portal
++
+@@ -515,0 +523 @@ class TestClient(requests.Session):
++            self.portal = None

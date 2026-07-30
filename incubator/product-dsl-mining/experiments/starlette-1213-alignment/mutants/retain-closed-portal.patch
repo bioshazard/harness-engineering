@@ -1,0 +1,5 @@
+diff --git a/starlette/testclient.py b/starlette/testclient.py
+--- a/starlette/testclient.py
++++ b/starlette/testclient.py
+@@ -523 +522,0 @@ class TestClient(requests.Session):
+-            self.portal = None

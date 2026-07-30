@@ -1,0 +1,172 @@
+{
+  "experiment": "starlette-1213-human-aligned-actual-patch",
+  "question": "Does the alignment clamp transfer to a second domain and an actual repository patch without product rules in the compiler?",
+  "measurements": {
+    "capturedProductDecisions": 3,
+    "plainAnswerWords": 56,
+    "humanAuthoredFormalArtifacts": 0,
+    "caseSpecificCompilerRules": 0,
+    "newSharedCompilerLines": 160,
+    "caseSpecificHarnessLines": 452,
+    "actualRepositoryStatesChecked": 5,
+    "acceptableImplementationsAccepted": 2,
+    "semanticNegativesRejected": 3,
+    "unsupportedClaims": 0
+  },
+  "bindings": {
+    "baseCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+    "historicalHead": "7560e6ffac9e4eb24033dd9880a4905c4d70468c",
+    "publicSeam": "Starlette TestClient context and request interface"
+  },
+  "decisionTrace": [
+    {
+      "questionId": "within-context-loop",
+      "question": "Inside one TestClient context, must startup, every request, and shutdown use the same event loop?",
+      "answer": "Yes. Startup creates resources for requests and shutdown, so all three must use the same event loop.",
+      "capsuleId": "capability-context-loop-affinity",
+      "claim": "Startup, requests, and shutdown inside one client context share event-loop identity."
+    },
+    {
+      "questionId": "within-lifespan-task",
+      "question": "Must lifespan startup and shutdown execute in the same task?",
+      "answer": "Yes. Startup and shutdown must use the same task so one task can enter and exit an application task group.",
+      "capsuleId": "leaf-lifespan-task-affinity",
+      "claim": "Lifespan startup and shutdown share task identity."
+    },
+    {
+      "questionId": "between-context-freshness",
+      "question": "When the client context is exited and reused, should the next context and outside requests get fresh execution contexts?",
+      "answer": "A reused client starts a fresh lifespan context. Requests outside a client context must not reuse its closed portal.",
+      "capsuleId": "overlay-context-freshness",
+      "claim": "Separate client contexts and outside requests do not retain a closed context identity."
+    }
+  ],
+  "repositoryEvidence": [
+    {
+      "id": "base",
+      "verdict": "invalid",
+      "expectedVerdict": "invalid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 1,
+          "summary": "FAILED test_lifespan_and_requests_share_context_but_reentry_is_fresh"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.03s"
+        }
+      ]
+    },
+    {
+      "id": "generated-candidate",
+      "verdict": "valid",
+      "expectedVerdict": "valid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [
+        {
+          "name": "candidate.patch",
+          "sha256": "3383618cff0cc4fe30c61ecb3e46fae62e7ed6e27ff9b8496df8e7e408d44ec3"
+        }
+      ],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 0,
+          "summary": "1 passed in 0.06s"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.02s"
+        }
+      ]
+    },
+    {
+      "id": "historical-alternative",
+      "verdict": "valid",
+      "expectedVerdict": "valid",
+      "sourceCommit": "7560e6ffac9e4eb24033dd9880a4905c4d70468c",
+      "patches": [],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 0,
+          "summary": "1 passed in 0.06s"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.07s"
+        }
+      ]
+    },
+    {
+      "id": "mutant-new-portal-per-request",
+      "verdict": "invalid",
+      "expectedVerdict": "invalid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [
+        {
+          "name": "candidate.patch",
+          "sha256": "3383618cff0cc4fe30c61ecb3e46fae62e7ed6e27ff9b8496df8e7e408d44ec3"
+        },
+        {
+          "name": "new-portal-per-request.patch",
+          "sha256": "f3582a8777cdc4298688d9522559cf39d2d5c70a646104882dbd6303aa446fa5"
+        }
+      ],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 1,
+          "summary": "FAILED test_lifespan_and_requests_share_context_but_reentry_is_fresh"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.03s"
+        }
+      ]
+    },
+    {
+      "id": "mutant-retain-closed-portal",
+      "verdict": "invalid",
+      "expectedVerdict": "invalid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [
+        {
+          "name": "candidate.patch",
+          "sha256": "3383618cff0cc4fe30c61ecb3e46fae62e7ed6e27ff9b8496df8e7e408d44ec3"
+        },
+        {
+          "name": "retain-closed-portal.patch",
+          "sha256": "d4338ad6870ee839e4af18ad49a3f049fdfd9642d0e5338118f47ce1ab4e9469"
+        }
+      ],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 1,
+          "summary": "FAILED test_lifespan_and_requests_share_context_but_reentry_is_fresh"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.03s"
+        }
+      ]
+    }
+  ],
+  "conclusion": "The clamp transferred behaviorally: a generated patch and the historical implementation satisfy the same public contract while the base and two mutants fail. The product-neutral compiler contains no Starlette rules. The strongest reuse claim remains unproven because that shared compiler was extracted during this experiment rather than reused unchanged from React.",
+  "limitations": [
+    "The implementation agent reconstructed both questions and plain answers from historical artifacts; no live human elicitation occurred.",
+    "The same agent authored the question options, generated patch, integration adapter, and mutants.",
+    "The historical target diff was already present in the mined corpus and was not blinded.",
+    "The adapter and relevant existing TestClient tests run under asyncio, not Trio; cancellation and the complete Starlette suite remain out of scope.",
+    "A third domain must reuse decision-compiler.ts unchanged before infrastructure amortization is credible."
+  ]
+}

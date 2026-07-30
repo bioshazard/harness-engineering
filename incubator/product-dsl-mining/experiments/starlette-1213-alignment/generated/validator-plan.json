@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "questionId": "within-context-loop",
+      "capsuleId": "capability-context-loop-affinity",
+      "relation": {
+        "kind": "same-identity",
+        "subject": "event-loop",
+        "scope": "one TestClient context",
+        "observations": [
+          "startup",
+          "request",
+          "shutdown"
+        ]
+      },
+      "adapterAssertion": "within_context_loop_identity"
+    },
+    {
+      "questionId": "within-lifespan-task",
+      "capsuleId": "leaf-lifespan-task-affinity",
+      "relation": {
+        "kind": "same-identity",
+        "subject": "task",
+        "scope": "one lifespan execution",
+        "observations": [
+          "startup",
+          "shutdown"
+        ]
+      },
+      "adapterAssertion": "within_lifespan_task_identity"
+    },
+    {
+      "questionId": "between-context-freshness",
+      "capsuleId": "overlay-context-freshness",
+      "relation": {
+        "kind": "distinct-identity",
+        "subject": "event-loop-and-lifespan-task",
+        "scope": "separate TestClient contexts",
+        "observations": [
+          "first-context",
+          "second-context",
+          "outside-request"
+        ]
+      },
+      "adapterAssertion": "between_context_freshness"
+    }
+  ]
+}

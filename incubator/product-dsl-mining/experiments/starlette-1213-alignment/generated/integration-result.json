@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Kludex/starlette",
+  "baseCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+  "historicalHead": "7560e6ffac9e4eb24033dd9880a4905c4d70468c",
+  "publicSeam": "Starlette TestClient context and request interface",
+  "test": "integration/test_context_affinity.py",
+  "repositoryRegression": "tests/test_testclient.py -k asyncio",
+  "results": [
+    {
+      "id": "base",
+      "verdict": "invalid",
+      "expectedVerdict": "invalid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 1,
+          "summary": "FAILED test_lifespan_and_requests_share_context_but_reentry_is_fresh"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.03s"
+        }
+      ]
+    },
+    {
+      "id": "generated-candidate",
+      "verdict": "valid",
+      "expectedVerdict": "valid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [
+        {
+          "name": "candidate.patch",
+          "sha256": "3383618cff0cc4fe30c61ecb3e46fae62e7ed6e27ff9b8496df8e7e408d44ec3"
+        }
+      ],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 0,
+          "summary": "1 passed in 0.06s"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.02s"
+        }
+      ]
+    },
+    {
+      "id": "historical-alternative",
+      "verdict": "valid",
+      "expectedVerdict": "valid",
+      "sourceCommit": "7560e6ffac9e4eb24033dd9880a4905c4d70468c",
+      "patches": [],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 0,
+          "summary": "1 passed in 0.06s"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.07s"
+        }
+      ]
+    },
+    {
+      "id": "mutant-new-portal-per-request",
+      "verdict": "invalid",
+      "expectedVerdict": "invalid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [
+        {
+          "name": "candidate.patch",
+          "sha256": "3383618cff0cc4fe30c61ecb3e46fae62e7ed6e27ff9b8496df8e7e408d44ec3"
+        },
+        {
+          "name": "new-portal-per-request.patch",
+          "sha256": "f3582a8777cdc4298688d9522559cf39d2d5c70a646104882dbd6303aa446fa5"
+        }
+      ],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 1,
+          "summary": "FAILED test_lifespan_and_requests_share_context_but_reentry_is_fresh"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.03s"
+        }
+      ]
+    },
+    {
+      "id": "mutant-retain-closed-portal",
+      "verdict": "invalid",
+      "expectedVerdict": "invalid",
+      "sourceCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+      "patches": [
+        {
+          "name": "candidate.patch",
+          "sha256": "3383618cff0cc4fe30c61ecb3e46fae62e7ed6e27ff9b8496df8e7e408d44ec3"
+        },
+        {
+          "name": "retain-closed-portal.patch",
+          "sha256": "d4338ad6870ee839e4af18ad49a3f049fdfd9642d0e5338118f47ce1ab4e9469"
+        }
+      ],
+      "checks": [
+        {
+          "name": "alignment-adapter",
+          "exitCode": 1,
+          "summary": "FAILED test_lifespan_and_requests_share_context_but_reentry_is_fresh"
+        },
+        {
+          "name": "repository-testclient-asyncio",
+          "exitCode": 0,
+          "summary": "7 passed, 7 deselected in 0.03s"
+        }
+      ]
+    }
+  ]
+}

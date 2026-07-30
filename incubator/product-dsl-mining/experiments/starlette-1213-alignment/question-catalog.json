@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "starlette-1213-discovered-questions",
+  "intent": "Resources created during TestClient lifespan startup remain usable by requests and shutdown.",
+  "source": {
+    "pullRequest": "https://github.com/Kludex/starlette/pull/1213",
+    "baseCommit": "d222b87cb4601ecda5d642ab504a14974d364db4",
+    "headCommit": "7560e6ffac9e4eb24033dd9880a4905c4d70468c",
+    "discovery": "Questions were produced by the implementation agent from the study record, pull request, base source, and historical tests."
+  },
+  "questions": [
+    {
+      "id": "within-context-loop",
+      "question": "Inside one TestClient context, must startup, every request, and shutdown use the same event loop?",
+      "options": [
+        {
+          "id": "same-loop",
+          "claim": "Startup, requests, and shutdown inside one client context share event-loop identity.",
+          "capsule": {
+            "id": "capability-context-loop-affinity",
+            "kind": "capability"
+          },
+          "relation": {
+            "kind": "same-identity",
+            "subject": "event-loop",
+            "scope": "one TestClient context",
+            "observations": ["startup", "request", "shutdown"]
+          },
+          "adapterAssertion": "within_context_loop_identity"
+        },
+        {
+          "id": "separate-loops-allowed",
+          "claim": "Startup, requests, and shutdown may use separate event loops.",
+          "capsule": {
+            "id": "capability-context-loop-affinity",
+            "kind": "capability"
+          },
+          "relation": {
+            "kind": "unconstrained-identity",
+            "subject": "event-loop",
+            "scope": "one TestClient context",
+            "observations": ["startup", "request", "shutdown"]
+          },
+          "adapterAssertion": null
+        }
+      ]
+    },
+    {
+      "id": "within-lifespan-task",
+      "question": "Must lifespan startup and shutdown execute in the same task?",
+      "options": [
+        {
+          "id": "same-task",
+          "claim": "Lifespan startup and shutdown share task identity.",
+          "capsule": {
+            "id": "leaf-lifespan-task-affinity",
+            "kind": "leaf"
+          },
+          "relation": {
+            "kind": "same-identity",
+            "subject": "task",
+            "scope": "one lifespan execution",
+            "observations": ["startup", "shutdown"]
+          },
+          "adapterAssertion": "within_lifespan_task_identity"
+        },
+        {
+          "id": "separate-tasks-allowed",
+          "claim": "Startup and shutdown may execute in separate tasks.",
+          "capsule": {
+            "id": "leaf-lifespan-task-affinity",
+            "kind": "leaf"
+          },
+          "relation": {
+            "kind": "unconstrained-identity",
+            "subject": "task",
+            "scope": "one lifespan execution",
+            "observations": ["startup", "shutdown"]
+          },
+          "adapterAssertion": null
+        }
+      ]
+    },
+    {
+      "id": "between-context-freshness",
+      "question": "When the client context is exited and reused, should the next context and outside requests get fresh execution contexts?",
+      "options": [
+        {
+          "id": "fresh-contexts",
+          "claim": "Separate client contexts and outside requests do not retain a closed context identity.",
+          "capsule": {
+            "id": "overlay-context-freshness",
+            "kind": "overlay"
+          },
+          "relation": {
+            "kind": "distinct-identity",
+            "subject": "event-loop-and-lifespan-task",
+            "scope": "separate TestClient contexts",
+            "observations": ["first-context", "second-context", "outside-request"]
+          },
+          "adapterAssertion": "between_context_freshness"
+        },
+        {
+          "id": "reuse-allowed",
+          "claim": "Separate client contexts may retain execution-context identity.",
+          "capsule": {
+            "id": "overlay-context-freshness",
+            "kind": "overlay"
+          },
+          "relation": {
+            "kind": "unconstrained-identity",
+            "subject": "event-loop-and-lifespan-task",
+            "scope": "separate TestClient contexts",
+            "observations": ["first-context", "second-context", "outside-request"]
+          },
+          "adapterAssertion": null
+        }
+      ]
+    }
+  ]
+}

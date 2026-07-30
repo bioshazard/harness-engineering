@@ -1,0 +1,86 @@
+{
+  "experiment": "react-18554-passive-effect-release",
+  "finiteClaim": "all 341 acyclic batches of zero through four effects and four effect variants",
+  "results": [
+    {
+      "candidate": "llm-two-pass-detach-v1",
+      "verdict": "valid",
+      "checkedCases": 341,
+      "violations": [],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "41598f01d9c7377d43132c0f2c3b5b3c4b2d4cf97eeaac51eebebded0d3cddbd",
+        "candidateHash": "873b4b00263ecc356dc26c47841977095cba700ae59274e7f53124ed89bc5838",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    },
+    {
+      "candidate": "acceptable-reverse-within-phase",
+      "verdict": "valid",
+      "checkedCases": 341,
+      "violations": [],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "41598f01d9c7377d43132c0f2c3b5b3c4b2d4cf97eeaac51eebebded0d3cddbd",
+        "candidateHash": "b749b99cb5a0e98ba4e80a9933e6d1481bf13fe6423e98c7c5b04f44110fe570",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    },
+    {
+      "candidate": "mutant-retained-chain",
+      "verdict": "invalid",
+      "checkedCases": 341,
+      "violations": [
+        "original-chain-detached"
+      ],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "41598f01d9c7377d43132c0f2c3b5b3c4b2d4cf97eeaac51eebebded0d3cddbd",
+        "candidateHash": "d231de0e3c40598e970e26e6a77a6e5825c2debc4fc90c611aaeb06ffbefb49c",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    },
+    {
+      "candidate": "mutant-interleaved-phases",
+      "verdict": "invalid",
+      "checkedCases": 341,
+      "violations": [
+        "release-before-acquire"
+      ],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "41598f01d9c7377d43132c0f2c3b5b3c4b2d4cf97eeaac51eebebded0d3cddbd",
+        "candidateHash": "b8c9cc649fcd658dc746ac7a6cac002ad78cc3a16fb4cd8606bd990868f2d1fa",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    },
+    {
+      "candidate": "mutant-dropped-sibling",
+      "verdict": "invalid",
+      "checkedCases": 341,
+      "violations": [
+        "exactly-once"
+      ],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "41598f01d9c7377d43132c0f2c3b5b3c4b2d4cf97eeaac51eebebded0d3cddbd",
+        "candidateHash": "1c49da35220cdaae563d6a930ebca99a303cd430ea4c4a37c99abb4fb1a00ce3",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    }
+  ],
+  "unsupportedClaim": {
+    "candidate": "llm-two-pass-detach-v1",
+    "verdict": "unknown",
+    "checkedCases": 341,
+    "violations": [],
+    "unknownRelations": [
+      "context-identity"
+    ],
+    "bindings": {
+      "contractHash": "7f502d837e498d4802a5986b0087520465a82dfccc5732acd80d16dc96ee53e4",
+      "candidateHash": "873b4b00263ecc356dc26c47841977095cba700ae59274e7f53124ed89bc5838",
+      "verifierId": "react-effect-bounded-validator-v2"
+    }
+  }
+}
