@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "react-18554-human-aligned-clamp",
+  "status": "generated-from-human-product-decisions",
+  "source": {
+    "intent": "After a passive-effects flush completes, processed fibers must not remain retained through the effect chain.",
+    "humanDecisions": [
+      {
+        "id": "phase-order",
+        "question": "May a replacement start before every stale cleanup in this batch has finished?",
+        "answer": "No. Finish every stale cleanup before starting any replacement."
+      },
+      {
+        "id": "effect-scope",
+        "question": "Which effects in the batch must be processed?",
+        "answer": "Every effect reachable from the batch root, exactly once when its callback exists."
+      },
+      {
+        "id": "retained-identity",
+        "question": "Is an equivalent copy enough, or must the processed objects themselves stop retaining one another?",
+        "answer": "The original processed effect objects themselves must have their chain links removed."
+      }
+    ]
+  },
+  "layers": {
+    "product": {
+      "goal": "After a passive-effects flush completes, processed fibers must not remain retained through the effect chain."
+    },
+    "implementationAuthority": {
+      "requiredInterface": "EffectCandidate.run(batch, observe)",
+      "privateAlgorithm": "generated but not prescribed by the contract"
+    },
+    "evidence": {
+      "relations": [
+        "release-before-acquire",
+        "exactly-once",
+        "original-chain-detached"
+      ],
+      "finiteAbstraction": {
+        "minimumEffects": 0,
+        "maximumEffects": 4,
+        "effectVariants": [
+          "neither",
+          "release",
+          "acquire",
+          "release-and-acquire"
+        ],
+        "assumptions": [
+          "the input effect chain is finite and acyclic"
+        ]
+      }
+    }
+  }
+}

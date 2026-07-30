@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "root": "product-no-post-flush-retention",
+  "capsules": [
+    {
+      "id": "product-no-post-flush-retention",
+      "kind": "product",
+      "claim": "After a passive-effects flush completes, processed fibers must not remain retained through the effect chain.",
+      "derivedFrom": "intent",
+      "dependsOn": [
+        "capability-passive-phase-coordination",
+        "leaf-complete-effect-scope",
+        "overlay-original-object-identity"
+      ],
+      "relations": []
+    },
+    {
+      "id": "capability-passive-phase-coordination",
+      "kind": "capability",
+      "claim": "Every stale release completes before any replacement acquisition.",
+      "derivedFrom": "phase-order",
+      "dependsOn": [],
+      "relations": [
+        "release-before-acquire"
+      ]
+    },
+    {
+      "id": "leaf-complete-effect-scope",
+      "kind": "leaf",
+      "claim": "Every reachable effect callback is executed exactly once.",
+      "derivedFrom": "effect-scope",
+      "dependsOn": [],
+      "relations": [
+        "exactly-once"
+      ]
+    },
+    {
+      "id": "overlay-original-object-identity",
+      "kind": "overlay",
+      "claim": "The original processed objects no longer retain chain links.",
+      "derivedFrom": "retained-identity",
+      "dependsOn": [],
+      "relations": [
+        "original-chain-detached"
+      ]
+    }
+  ]
+}

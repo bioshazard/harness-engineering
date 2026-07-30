@@ -1,0 +1,127 @@
+{
+  "experiment": "react-18554-human-aligned-clamp",
+  "question": "Can ordinary product decisions propagate into generated formal artifacts and an independently checked receipt?",
+  "measurements": {
+    "humanProductDecisions": 3,
+    "humanAnswerWords": 34,
+    "caseSpecificFormalArtifactsAuthoredByHuman": 0,
+    "generatedArtifacts": 5,
+    "generatedFormalCodeLines": 188,
+    "handwrittenProbeInfrastructureLines": 661,
+    "checkedCasesPerCandidate": 341,
+    "mutantsCaught": 3,
+    "mutantsTested": 3,
+    "acceptableAlternativesAccepted": 1,
+    "acceptableAlternativesTested": 1,
+    "falseConstraintsObserved": 0,
+    "unsupportedClaims": 0
+  },
+  "decisionTrace": [
+    {
+      "decisionId": "phase-order",
+      "answer": "No. Finish every stale cleanup before starting any replacement.",
+      "capsuleId": "capability-passive-phase-coordination",
+      "relation": "release-before-acquire"
+    },
+    {
+      "decisionId": "effect-scope",
+      "answer": "Every effect reachable from the batch root, exactly once when its callback exists.",
+      "capsuleId": "leaf-complete-effect-scope",
+      "relation": "exactly-once"
+    },
+    {
+      "decisionId": "retained-identity",
+      "answer": "The original processed effect objects themselves must have their chain links removed.",
+      "capsuleId": "overlay-original-object-identity",
+      "relation": "original-chain-detached"
+    }
+  ],
+  "candidate": {
+    "candidateId": "generated-from-three-product-decisions",
+    "verdict": "valid",
+    "checkedCases": 341,
+    "violatedRelations": [],
+    "violatedCapsules": [],
+    "unknownRelations": [],
+    "bindings": {
+      "contractHash": "068a22bdfe7358d589252082d47255817613986ddf540e6f774b5e5281eddca5",
+      "candidateHash": "cb856bb837f2454e0e4a49de6fc0c540659d723cedd5954203605a68a496e79f",
+      "verifierId": "react-effect-bounded-validator-v2"
+    }
+  },
+  "acceptableAlternatives": [
+    {
+      "candidateId": "acceptable-reverse-within-phase",
+      "verdict": "valid",
+      "checkedCases": 341,
+      "violatedRelations": [],
+      "violatedCapsules": [],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "068a22bdfe7358d589252082d47255817613986ddf540e6f774b5e5281eddca5",
+        "candidateHash": "b749b99cb5a0e98ba4e80a9933e6d1481bf13fe6423e98c7c5b04f44110fe570",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    }
+  ],
+  "mutants": [
+    {
+      "candidateId": "mutant-retained-chain",
+      "verdict": "invalid",
+      "checkedCases": 341,
+      "violatedRelations": [
+        "original-chain-detached"
+      ],
+      "violatedCapsules": [
+        "overlay-original-object-identity"
+      ],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "068a22bdfe7358d589252082d47255817613986ddf540e6f774b5e5281eddca5",
+        "candidateHash": "d231de0e3c40598e970e26e6a77a6e5825c2debc4fc90c611aaeb06ffbefb49c",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    },
+    {
+      "candidateId": "mutant-interleaved-phases",
+      "verdict": "invalid",
+      "checkedCases": 341,
+      "violatedRelations": [
+        "release-before-acquire"
+      ],
+      "violatedCapsules": [
+        "capability-passive-phase-coordination"
+      ],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "068a22bdfe7358d589252082d47255817613986ddf540e6f774b5e5281eddca5",
+        "candidateHash": "b8c9cc649fcd658dc746ac7a6cac002ad78cc3a16fb4cd8606bd990868f2d1fa",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    },
+    {
+      "candidateId": "mutant-dropped-sibling",
+      "verdict": "invalid",
+      "checkedCases": 341,
+      "violatedRelations": [
+        "exactly-once"
+      ],
+      "violatedCapsules": [
+        "leaf-complete-effect-scope"
+      ],
+      "unknownRelations": [],
+      "bindings": {
+        "contractHash": "068a22bdfe7358d589252082d47255817613986ddf540e6f774b5e5281eddca5",
+        "candidateHash": "1c49da35220cdaae563d6a930ebca99a303cd430ea4c4a37c99abb4fb1a00ce3",
+        "verifierId": "react-effect-bounded-validator-v2"
+      }
+    }
+  ],
+  "conclusion": "The three captured product decisions mechanically produced a traceable clamp and rejected each semantic mutant at its responsible capsule. This demonstrates propagation, not autonomous elicitation or general Product DSL synthesis.",
+  "limitations": [
+    "Questions and choices are controlled; autonomous question discovery is not tested.",
+    "Choice interpretation is a handwritten reusable compiler, not open-ended language understanding.",
+    "The verifier and React kernel adapter remain handwritten infrastructure.",
+    "The same bounded 341-case abstraction and exclusions as the prior probe remain."
+  ]
+}

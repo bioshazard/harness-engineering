@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "intent": "After a passive-effects flush completes, processed fibers must not remain retained through the effect chain.",
+  "decisions": [
+    {
+      "id": "phase-order",
+      "question": "May a replacement start before every stale cleanup in this batch has finished?",
+      "answer": "No. Finish every stale cleanup before starting any replacement.",
+      "choice": "global-release-barrier"
+    },
+    {
+      "id": "effect-scope",
+      "question": "Which effects in the batch must be processed?",
+      "answer": "Every effect reachable from the batch root, exactly once when its callback exists.",
+      "choice": "every-reachable-effect"
+    },
+    {
+      "id": "retained-identity",
+      "question": "Is an equivalent copy enough, or must the processed objects themselves stop retaining one another?",
+      "answer": "The original processed effect objects themselves must have their chain links removed.",
+      "choice": "original-effect-objects"
+    }
+  ]
+}

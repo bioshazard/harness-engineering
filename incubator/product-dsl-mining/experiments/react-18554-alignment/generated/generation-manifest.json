@@ -1,0 +1,18 @@
+{
+  "generatorId": "alignment-clamp-compiler-v1",
+  "humanProductDecisions": 3,
+  "caseSpecificFormalArtifactsAuthoredByHuman": 0,
+  "generatedArtifacts": [
+    "contract.json",
+    "contract-hierarchy.json",
+    "validator-plan.json",
+    "candidate.ts",
+    "generation-manifest.json"
+  ],
+  "limitations": [
+    "Questions and choices are controlled; autonomous question discovery is not tested.",
+    "Choice interpretation is a handwritten reusable compiler, not open-ended language understanding.",
+    "The verifier and React kernel adapter remain handwritten infrastructure.",
+    "The same bounded 341-case abstraction and exclusions as the prior probe remain."
+  ]
+}

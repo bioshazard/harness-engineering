@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "verdicts": [
+    "valid",
+    "invalid",
+    "unknown"
+  ],
+  "checks": [
+    {
+      "relation": "release-before-acquire",
+      "capsuleId": "capability-passive-phase-coordination",
+      "derivedFrom": "phase-order",
+      "method": "bounded event-trace phase barrier"
+    },
+    {
+      "relation": "exactly-once",
+      "capsuleId": "leaf-complete-effect-scope",
+      "derivedFrom": "effect-scope",
+      "method": "bounded expected/observed event multiset comparison"
+    },
+    {
+      "relation": "original-chain-detached",
+      "capsuleId": "overlay-original-object-identity",
+      "derivedFrom": "retained-identity",
+      "method": "post-state inspection of original object identities"
+    }
+  ],
+  "finiteAbstraction": {
+    "minimumEffects": 0,
+    "maximumEffects": 4,
+    "cases": 341
+  }
+}
